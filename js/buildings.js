@@ -123,17 +123,22 @@ export const BUILDING_CATALOG = {
 };
 
 let buildingLevels = {
-  lumber: 1,
-  farm: 1,
-  quarry: 1,
-  hall: 1
+  lumber: 0,
+  farm: 0,
+  quarry: 0,
+  hall: 0,
+
+  warehouse: 0,
+  barracks: 0,
+  blacksmith: 0,
+  research: 0
 };
 
 let ownedBuildings = {
-  lumber: true,
-  farm: true,
-  quarry: true,
-  hall: true,
+  lumber: false,
+  farm: false,
+  quarry: false,
+  hall: false,
 
   warehouse: false,
   barracks: false,
