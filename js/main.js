@@ -5,7 +5,8 @@ import {
   getProduction,
   getBuildingLevels,
   getOwnedBuildings,
-  upgradeBuilding
+  upgradeBuilding,
+  buildBuilding
 } from "./buildings.js";
 
 import {
@@ -86,6 +87,23 @@ function handleUpgrade(buildingId) {
 
   showMessage(result.message || "建築升級成功！");
 }
+// 建造新建築
+function handleBuild(buildingId) {
+  const result = buildBuilding(buildingId);
+
+  if (!result || !result.success) {
+    showMessage(
+      result?.message || "建造失敗，請檢查資源是否足夠。"
+    );
+    return;
+  }
+
+  updateUI();
+  refreshScene();
+  showBuildingDetails(buildingId);
+
+  showMessage(result.message || "建築建造成功！");
+}
 
 // 每秒自動生產資源
 function startProduction() {
@@ -137,7 +155,8 @@ async function startGame() {
 
     // 設定介面升級按鈕
     setUIActions({
-      onUpgrade: handleUpgrade
+      onUpgrade: handleUpgrade,
+      onBuild: handleBuild
     });
 
     // 更新遊戲介面
