@@ -12,6 +12,51 @@ let animationId;
 let buildingModels = {};
 let onBuildingClick = null;
 
+let resizeHandler = null;
+let controlCleanup = null;
+
+// 相機控制參數
+const cameraTarget = new THREE.Vector3(0, 0, 0);
+
+let cameraRadius = 17;
+let cameraAzimuth = Math.PI / 4;
+let cameraPolar = Math.PI / 3;
+
+const MIN_RADIUS = 8;
+const MAX_RADIUS = 28;
+
+function updateCamera() {
+  cameraPolar = THREE.MathUtils.clamp(
+    cameraPolar,
+    0.12,
+    Math.PI / 2.05
+  );
+
+  cameraRadius = THREE.MathUtils.clamp(
+    cameraRadius,
+    MIN_RADIUS,
+    MAX_RADIUS
+  );
+
+  camera.position.set(
+    cameraTarget.x +
+      cameraRadius *
+      Math.sin(cameraPolar) *
+      Math.sin(cameraAzimuth),
+
+    cameraTarget.y +
+      cameraRadius *
+      Math.cos(cameraPolar),
+
+    cameraTarget.z +
+      cameraRadius *
+      Math.sin(cameraPolar) *
+      Math.cos(cameraAzimuth)
+  );
+
+  camera.lookAt(cameraTarget);
+}
+
 export function initScene3D(callback) {
   const container = document.getElementById("scene3d");
 
@@ -24,6 +69,12 @@ export function initScene3D(callback) {
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0xa8def2);
 
+  scene.fog = new THREE.Fog(
+    0xa8def2,
+    24,
+    48
+  );
+
   camera = new THREE.PerspectiveCamera(
     45,
     container.clientWidth / container.clientHeight,
@@ -31,8 +82,7 @@ export function initScene3D(callback) {
     100
   );
 
-  camera.position.set(10, 10, 12);
-  camera.lookAt(0, 0, 0);
+  updateCamera();
 
   renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -50,6 +100,10 @@ export function initScene3D(callback) {
 
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
 
   container.innerHTML = "";
   container.appendChild(renderer.domElement);
@@ -69,6 +123,8 @@ export function initScene3D(callback) {
 
   sunlight.position.set(5, 12, 8);
   sunlight.castShadow = true;
+  sunlight.shadow.mapSize.set(2048, 2048);
+
   scene.add(sunlight);
 
   world = new THREE.Group();
@@ -92,7 +148,8 @@ export function initScene3D(callback) {
 
   setupControls();
 
-  window.addEventListener("resize", resize);
+  resizeHandler = resize;
+  window.addEventListener("resize", resizeHandler);
 
   animate();
 }
@@ -231,7 +288,6 @@ function createBuilding(id) {
     );
   }
 
-  // 建築點擊範圍
   const hitArea = new THREE.Mesh(
     new THREE.BoxGeometry(2.8, 3.2, 2.8),
     new THREE.MeshBasicMaterial({
@@ -279,110 +335,181 @@ export function updateBuildingModels(levels = {}) {
   }
 }
 
+// 自由 3D 觸控及滑鼠控制
 function setupControls() {
   const element = renderer.domElement;
 
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
 
-  let dragging = false;
+  const pointers = new Map();
+
+  let startX = 0;
+  let startY = 0;
   let moved = false;
-  let lastX = 0;
-  let lastY = 0;
 
-  element.style.touchAction = "none";
+  let lastDistance = 0;
+  let lastMidX = 0;
+  let lastMidY = 0;
 
-  element.addEventListener("pointerdown", event => {
-    dragging = true;
-    moved = false;
-
-    lastX = event.clientX;
-    lastY = event.clientY;
+  function pointerDown(event) {
+    pointers.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY
+    });
 
     element.setPointerCapture(event.pointerId);
-  });
 
-  element.addEventListener("pointermove", event => {
-    if (!dragging) return;
+    if (pointers.size === 1) {
+      startX = event.clientX;
+      startY = event.clientY;
+      moved = false;
+    }
 
-    const dx = event.clientX - lastX;
-    const dy = event.clientY - lastY;
+    if (pointers.size === 2) {
+      const points = [...pointers.values()];
 
-    if (Math.abs(dx) + Math.abs(dy) > 5) {
+      lastDistance = Math.hypot(
+        points[0].x - points[1].x,
+        points[0].y - points[1].y
+      );
+
+      lastMidX = (points[0].x + points[1].x) / 2;
+      lastMidY = (points[0].y + points[1].y) / 2;
+
       moved = true;
     }
+  }
 
-    if (moved) {
-      world.rotation.y += dx * 0.008;
-      world.rotation.x += dy * 0.002;
-      world.rotation.x = THREE.MathUtils.clamp(
-        world.rotation.x,
-        -0.15,
-        0.15
-      );
+  function pointerMove(event) {
+    if (!pointers.has(event.pointerId)) return;
+
+    const previous = pointers.get(event.pointerId);
+
+    const dx = event.clientX - previous.x;
+    const dy = event.clientY - previous.y;
+
+    pointers.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY
+    });
+
+    if (pointers.size === 1) {
+      if (Math.abs(event.clientX - startX) +
+          Math.abs(event.clientY - startY) > 5) {
+        moved = true;
+      }
+
+      cameraAzimuth -= dx * 0.008;
+      cameraPolar += dy * 0.008;
+
+      updateCamera();
     }
 
-    lastX = event.clientX;
-    lastY = event.clientY;
-  });
+    if (pointers.size === 2) {
+      const points = [...pointers.values()];
 
-  element.addEventListener("pointerup", event => {
-    if (!dragging) return;
+      const distance = Math.hypot(
+        points[0].x - points[1].x,
+        points[0].y - points[1].y
+      );
 
-    dragging = false;
+      const midX = (points[0].x + points[1].x) / 2;
+      const midY = (points[0].y + points[1].y) / 2;
+
+      if (lastDistance > 0) {
+        cameraRadius *= lastDistance / distance;
+      }
+
+      cameraAzimuth -= (midX - lastMidX) * 0.004;
+      cameraPolar += (midY - lastMidY) * 0.004;
+
+      lastDistance = distance;
+      lastMidX = midX;
+      lastMidY = midY;
+
+      updateCamera();
+    }
+  }
+
+  function pointerUp(event) {
+    if (!pointers.has(event.pointerId)) return;
+
+    pointers.delete(event.pointerId);
 
     if (element.hasPointerCapture(event.pointerId)) {
       element.releasePointerCapture(event.pointerId);
     }
 
-    if (moved) return;
+    if (pointers.size === 0 && !moved) {
+      const rect = element.getBoundingClientRect();
 
-    const rect = element.getBoundingClientRect();
+      pointer.x =
+        ((event.clientX - rect.left) / rect.width) * 2 - 1;
 
-    pointer.x =
-      ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y =
+        -((event.clientY - rect.top) / rect.height) * 2 + 1;
 
-    pointer.y =
-      -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
 
-    raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(
+        Object.values(buildingModels),
+        true
+      );
 
-    const hits = raycaster.intersectObjects(
-      Object.values(buildingModels),
-      true
-    );
+      for (const hit of hits) {
+        let object = hit.object;
 
-    for (const hit of hits) {
-      let object = hit.object;
+        while (object && !object.userData.buildingId) {
+          object = object.parent;
+        }
 
-      while (
-        object &&
-        !object.userData.buildingId
-      ) {
-        object = object.parent;
-      }
-
-      if (object && object.userData.buildingId) {
-        onBuildingClick?.(object.userData.buildingId);
-        break;
+        if (object?.userData.buildingId) {
+          onBuildingClick?.(object.userData.buildingId);
+          break;
+        }
       }
     }
-  });
 
-  element.addEventListener("pointercancel", () => {
-    dragging = false;
+    if (pointers.size === 1) {
+      const remaining = [...pointers.values()][0];
+
+      startX = remaining.x;
+      startY = remaining.y;
+      moved = true;
+    }
+  }
+
+  function pointerCancel(event) {
+    pointers.delete(event.pointerId);
     moved = true;
-  });
+  }
 
-  element.addEventListener("wheel", event => {
+  function wheel(event) {
     event.preventDefault();
 
-    camera.position.multiplyScalar(
-      event.deltaY > 0 ? 1.08 : 0.92
-    );
+    cameraRadius *= event.deltaY > 0 ? 1.08 : 0.92;
 
-    camera.position.clampLength(8, 23);
-  }, { passive: false });
+    updateCamera();
+  }
+
+  element.style.touchAction = "none";
+
+  element.addEventListener("pointerdown", pointerDown);
+  element.addEventListener("pointermove", pointerMove);
+  element.addEventListener("pointerup", pointerUp);
+  element.addEventListener("pointercancel", pointerCancel);
+  element.addEventListener("wheel", wheel, {
+    passive: false
+  });
+
+  controlCleanup = () => {
+    element.removeEventListener("pointerdown", pointerDown);
+    element.removeEventListener("pointermove", pointerMove);
+    element.removeEventListener("pointerup", pointerUp);
+    element.removeEventListener("pointercancel", pointerCancel);
+    element.removeEventListener("wheel", wheel);
+  };
 }
 
 function resize() {
@@ -391,19 +518,20 @@ function resize() {
   const container = document.getElementById("scene3d");
   if (!container) return;
 
-  camera.aspect =
-    container.clientWidth / container.clientHeight;
+  const width = container.clientWidth;
+  const height = container.clientHeight;
 
+  if (!width || !height) return;
+
+  camera.aspect = width / height;
   camera.updateProjectionMatrix();
 
-  renderer.setSize(
-    container.clientWidth,
-    container.clientHeight
-  );
+  renderer.setSize(width, height);
 }
 
 function animate() {
   animationId = requestAnimationFrame(animate);
+
   renderer.render(scene, camera);
 }
 
@@ -412,11 +540,20 @@ export function stopScene3D() {
     cancelAnimationFrame(animationId);
   }
 
-  window.removeEventListener("resize", resize);
+  if (resizeHandler) {
+    window.removeEventListener("resize", resizeHandler);
+    resizeHandler = null;
+  }
+
+  if (controlCleanup) {
+    controlCleanup();
+    controlCleanup = null;
+  }
 
   if (renderer) {
     renderer.dispose();
     renderer.domElement.remove();
+    renderer = null;
   }
 
   buildingModels = {};
