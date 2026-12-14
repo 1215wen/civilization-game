@@ -50,15 +50,15 @@ export function loadGame() {
     const data = JSON.parse(raw);
 
     // 相容舊版資源存檔
-    const savedResources = data.resources || {
-      wood: data.wood,
-      food: data.food,
-      stone: data.stone
-    };
+    const savedResources = data.resources || data;
 
-    if (savedResources) {
-      setResources(savedResources);
-    }
+    const currentResources = getResources();
+
+    setResources({
+      wood: Number(savedResources.wood ?? currentResources.wood),
+      food: Number(savedResources.food ?? currentResources.food),
+      stone: Number(savedResources.stone ?? currentResources.stone)
+    });
 
     // 相容舊版部落等級
     const levels = {
