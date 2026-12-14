@@ -193,7 +193,11 @@ export function showBuildingDetails(id) {
   const description = building.description || "持續發展這座建築，提升文明的生產能力。";
 
   const cost = getUpgradeCost(id);
-  const production = getProduction(id);
+  const production = building.resource
+  ? {
+      [building.resource]: building.production
+    }
+  : 0;
 
   panel.innerHTML = `
     <div class="building-detail">
