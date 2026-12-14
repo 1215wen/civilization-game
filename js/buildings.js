@@ -234,3 +234,47 @@ export function setBuildingLevels(data) {
     }
   }
 }
+
+export function getOwnedBuildings() {
+  return { ...ownedBuildings };
+}
+
+export function getBuildingCatalog() {
+  return { ...BUILDING_CATALOG };
+}
+
+export function buildBuilding(id) {
+  const data = BUILDING_CATALOG[id] || BUILDING_DATA[id];
+
+  if (!data) {
+    return { success: false, message: "找不到這棟建築" };
+  }
+
+  if (ownedBuildings[id]) {
+    return { success: false, message: "這棟建築已經建造" };
+  }
+
+  if (
+    data.unlockHallLevel &&
+    (buildingLevels.hall || 0) < data.unlockHallLevel
+  ) {
+    return {
+      success: false,
+      message: "族長大廳等級不足，尚未解鎖"
+    };
+  }
+
+  if (!spendResources(data.buildCost || data.baseCost)) {
+    return { success: false, message: "資源不足，無法建造" };
+  }
+
+  ownedBuildings[id] = true;
+  buildingLevels[id] = 1;
+
+  return {
+    success: true,
+    message: data.name + " 建造成功！",
+    building: getBuilding(id)
+  };
+}
+
