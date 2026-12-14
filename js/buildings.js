@@ -216,6 +216,7 @@ export function upgradeBuilding(id) {
 }
 
 
+
 export function getProduction() {
   const result = {
     wood: 0,
@@ -226,6 +227,9 @@ export function getProduction() {
   for (const id of Object.keys(BUILDING_DATA)) {
     const building = BUILDING_DATA[id];
 
+    // 只有已建造的建築才能生產
+    if (!ownedBuildings[id]) continue;
+
     if (building.resource) {
       result[building.resource] +=
         building.baseProduction * buildingLevels[id];
@@ -234,6 +238,7 @@ export function getProduction() {
 
   return result;
 }
+
 
 export function getBuildingLevels() {
   return { ...buildingLevels };
