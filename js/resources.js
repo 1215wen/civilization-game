@@ -2,9 +2,9 @@
 import { RESOURCES } from "./gameData.js";
 
 let resources = {
-  wood: 100,
-  food: 100,
-  stone: 100
+  wood: 0,
+  food: 0,
+  stone: 0
 };
 
 export function getResources() {
