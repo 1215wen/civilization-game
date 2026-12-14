@@ -10,7 +10,9 @@ let renderer;
 let world;
 let animationId;
 let buildingModels = {};
+let resourceModels = [];
 let onBuildingClick = null;
+let onResourceClick = null;
 
 let resizeHandler = null;
 let controlCleanup = null;
@@ -931,8 +933,13 @@ function setupControls() {
 
       raycaster.setFromCamera(pointer, camera);
 
+      const targets = [
+        ...Object.values(buildingModels),
+        ...resourceModels
+      ];
+
       const hits = raycaster.intersectObjects(
-        Object.values(buildingModels),
+        targets,
         true
       );
 
