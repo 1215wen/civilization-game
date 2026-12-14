@@ -620,10 +620,23 @@ function createBuilding(id) {
 }
 
 // 更新建築等級外觀
-export function updateBuildingModels(levels = {}) {
+
+export function updateBuildingModels(levels = {}, owned = {}) {
   for (const id of Object.keys(buildingModels)) {
     const group = buildingModels[id];
-    const level = Math.max(1, Number(levels[id]) || 1);
+
+    // 判斷玩家是否已經建造這棟建築
+    const isOwned = owned[id] === true;
+
+    // 未建造的建築不顯示
+    group.visible = isOwned;
+
+    if (!isOwned) continue;
+
+    const level = Math.max(
+      1,
+      Number(levels[id]) || 1
+    );
 
     const stage = Math.min(
       5,
@@ -641,6 +654,7 @@ export function updateBuildingModels(levels = {}) {
     group.scale.setScalar(scale);
   }
 }
+
 
 // 村民
 function createVillager(x, z, color) {
@@ -789,13 +803,6 @@ export function initScene3D(callback) {
   for (const id of Object.keys(BUILDING_DATA)) {
     createBuilding(id);
   }
-
-  updateBuildingModels({
-    lumber: 1,
-    farm: 1,
-    quarry: 1,
-    hall: 1
-  });
 
   setupControls();
 
