@@ -239,15 +239,17 @@ export function getBuildingLevels() {
   return { ...buildingLevels };
 }
 
+
 export function setBuildingLevels(data) {
-  for (const id of Object.keys(BUILDING_DATA)) {
+  for (const id of Object.keys(buildingLevels)) {
     const level = Number(data[id]);
 
-    if (Number.isFinite(level) && level >= 1) {
+    if (Number.isFinite(level) && level >= 0) {
       buildingLevels[id] = Math.floor(level);
     }
   }
 }
+
 
 export function setOwnedBuildings(data) {
   for (const id of Object.keys(ownedBuildings)) {
