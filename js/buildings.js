@@ -129,6 +129,19 @@ let buildingLevels = {
   hall: 1
 };
 
+let ownedBuildings = {
+  lumber: true,
+  farm: true,
+  quarry: true,
+  hall: true,
+
+  warehouse: false,
+  barracks: false,
+  blacksmith: false,
+  research: false
+};
+
+
 export function getBuilding(id) {
   const data = BUILDING_DATA[id];
 
