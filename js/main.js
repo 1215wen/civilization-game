@@ -4,6 +4,7 @@ import { GAME_INFO, GAME_SETTINGS } from "./gameData.js";
 import {
   getProduction,
   getBuildingLevels,
+  getOwnedBuildings,
   upgradeBuilding
 } from "./buildings.js";
 
