@@ -249,6 +249,15 @@ export function setBuildingLevels(data) {
   }
 }
 
+export function setOwnedBuildings(data) {
+  for (const id of Object.keys(ownedBuildings)) {
+    if (typeof data[id] === "boolean") {
+      ownedBuildings[id] = data[id];
+    }
+  }
+}
+
+
 export function getOwnedBuildings() {
   return { ...ownedBuildings };
 }
