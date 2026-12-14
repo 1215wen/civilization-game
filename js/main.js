@@ -22,7 +22,8 @@ import {
 import {
   initScene3D,
   updateBuildingModels,
-  stopScene3D
+  stopScene3D,
+  removeResourceModel
 } from "./scene3d.js";
 
 import {
@@ -113,7 +114,7 @@ function handleResourceClick(resourceId, amount, object) {
 
   // 採集後移除資源物件
   if (object) {
-    worldRemoveResource(object);
+    removeResourceModel(object);
   }
 
   updateResourceUI();
@@ -188,9 +189,14 @@ async function startGame() {
     updateUI();
 
     // 初始化 3D 場景
-    await initScene3D((buildingId) => {
-      showBuildingDetails(buildingId);
-    });
+    await initScene3D(
+      (buildingId) => {
+        showBuildingDetails(buildingId);
+      },
+      (resourceId, amount, object) => {
+        handleResourceClick(resourceId, amount, object);
+      }
+    );
 
     // 更新建築模型等級
     refreshScene();
