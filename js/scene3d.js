@@ -11,6 +11,11 @@ let world;
 let animationId;
 let buildingModels = {};
 let resourceModels = [];
+// 資源重生設定
+const RESOURCE_RESPAWN_TIME = 10;
+
+// 正在等待重生的資源
+let respawningResources = [];
 let onBuildingClick = null;
 let onResourceClick = null;
 
@@ -311,28 +316,20 @@ function createResourceNodes() {
 export function removeResourceModel(object) {
   if (!object) return;
 
-  if (object.parent) {
-    object.parent.remove(object);
-  }
+  // 暫時隱藏資源
+  object.visible = false;
 
+  // 從可採集清單移除
   const index = resourceModels.indexOf(object);
 
   if (index !== -1) {
     resourceModels.splice(index, 1);
   }
 
-  object.traverse(child => {
-    if (child.geometry) {
-      child.geometry.dispose();
-    }
-
-    if (child.material) {
-      if (Array.isArray(child.material)) {
-        child.material.forEach(material => material.dispose());
-      } else {
-        child.material.dispose();
-      }
-    }
+  // 記錄這個資源自己的重生時間
+  respawningResources.push({
+    object,
+    respawnAt: Date.now() + RESOURCE_RESPAWN_TIME * 1000
   });
 }
 
@@ -1133,7 +1130,23 @@ function resize() {
 // 動畫
 function animate() {
   animationId = requestAnimationFrame(animate);
+  // 檢查資源是否到達重生時間
+  const now = Date.now();
 
+  for (let i = respawningResources.length - 1; i >= 0; i--) {
+    const item = respawningResources[i];
+
+    if (now >= item.respawnAt) {
+      // 讓資源重新出現
+      item.object.visible = true;
+
+      // 加回可採集清單
+      resourceModels.push(item.object);
+
+      // 移除重生紀錄
+      respawningResources.splice(i, 1);
+    }
+  }
   renderer.render(scene, camera);
 }
 
