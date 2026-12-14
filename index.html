@@ -40,13 +40,11 @@ button:active{transform:scale(.96)}
 </div>
 <div class="panel">
 <strong id="age">🦴 史前時代</strong>
-<div class="scene">
-<div class="sun">☀️</div>
-<div class="tree" style="left:8%">🌳</div>
-<div class="tree" style="right:8%">🌲</div>
-<div class="house" id="house">🛖</div>
-<div class="people">🧑🏻‍🌾🧑🏽‍🌾</div>
+
+<div class="scene" id="scene3d">
 </div>
+<div id="house" style="display:none">🛖</div>
+
 <p style="text-align:center">🏕️ <b id="level">1</b> 級部落</p>
 <div class="progress"><div class="bar" id="bar"></div></div>
 <p class="small" id="status">努力採集，讓文明成長！</p>
@@ -205,5 +203,172 @@ setInterval(()=>{
 window.addEventListener("pagehide",saveGame);
 
 </script>
+  
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const container = document.getElementById('scene3d');
+
+if (container) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#a8def2');
+
+  const camera = new THREE.PerspectiveCamera(
+    45,
+    container.clientWidth / 240,
+    0.1,
+    100
+  );
+  camera.position.set(8, 7, 10);
+  camera.lookAt(0, 0, 0);
+
+  const renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(container.clientWidth,240);
+  renderer.shadowMap.enabled = true;
+  container.innerHTML = '';
+  container.appendChild(renderer.domElement);
+
+  const world = new THREE.Group();
+  scene.add(world);
+
+  scene.add(new THREE.HemisphereLight(0xffffff,0x71934e,2));
+
+  const sunlight = new THREE.DirectionalLight(0xffffff,2);
+  sunlight.position.set(5,10,7);
+  sunlight.castShadow = true;
+  scene.add(sunlight);
+
+  function material(color){
+    return new THREE.MeshStandardMaterial({color,roughness:0.9});
+  }
+
+  function block(x,y,z,sx,sy,sz,color){
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(sx,sy,sz),
+      material(color)
+    );
+    mesh.position.set(x,y,z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    world.add(mesh);
+    return mesh;
+  }
+
+  function sphere(x,y,z,r,color){
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(r,16,12),
+      material(color)
+    );
+    mesh.position.set(x,y,z);
+    mesh.castShadow = true;
+    world.add(mesh);
+    return mesh;
+  }
+
+  // 草地
+  block(0,-0.3,0,12,0.5,12,'#79bb50');
+
+  // 河流
+  const river = new THREE.Mesh(
+    new THREE.BoxGeometry(12,0.08,1.2),
+    material('#55c9e8')
+  );
+  river.position.set(0,-0.02,4);
+  world.add(river);
+
+  // 樹木
+  function tree(x,z){
+    block(x,0.35,z,0.35,1,0.35,'#79502e');
+    sphere(x,1.2,z,0.85,'#399b48');
+    sphere(x-0.35,1.55,z,0.55,'#54b95c');
+    sphere(x+0.35,1.5,z,0.55,'#54b95c');
+  }
+
+  tree(-4,-3);
+  tree(-4,1);
+  tree(4,-3);
+  tree(4,1);
+  tree(3,-1);
+
+  // 史前部落房屋
+  function hut(x,z){
+    block(x,0.65,z,1.8,1.3,1.8,'#bd8851');
+
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(1.5,1.5,4),
+      material('#8b5733')
+    );
+    roof.position.set(x,1.95,z);
+    roof.rotation.y=Math.PI/4;
+    roof.castShadow=true;
+    world.add(roof);
+
+    block(x,0.45,z+0.92,0.55,0.9,0.12,'#493225');
+  }
+
+  hut(-1.5,-1);
+  hut(1.5,-1);
+  hut(0,1.5);
+
+  // Q版村民
+  function villager(x,z,shirt){
+    sphere(x,0.55,z,0.35,shirt);
+    sphere(x,1.05,z,0.28,'#f0bd87');
+    sphere(x-0.1,1.1,z+0.24,0.045,'#30251c');
+    sphere(x+0.1,1.1,z+0.24,0.045,'#30251c');
+
+    block(x,0.12,z,0.2,0.3,0.2,'#62432e');
+  }
+
+  villager(-2,3,'#e8a34e');
+  villager(0,3,'#5798d0');
+  villager(2,3,'#d87878');
+
+  // 手指拖曳旋轉
+  let dragging=false;
+  let lastX=0;
+
+  renderer.domElement.style.touchAction='none';
+
+  renderer.domElement.addEventListener('pointerdown',e=>{
+    dragging=true;
+    lastX=e.clientX;
+  });
+
+  window.addEventListener('pointerup',()=>{
+    dragging=false;
+  });
+
+  window.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    world.rotation.y+=(e.clientX-lastX)*0.01;
+    lastX=e.clientX;
+  });
+
+  // 縮放
+  renderer.domElement.addEventListener('wheel',e=>{
+    camera.position.multiplyScalar(e.deltaY>0?1.08:0.92);
+    camera.position.clampLength(7,22);
+  });
+
+  function resize(){
+    const w=container.clientWidth;
+    camera.aspect=w/240;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w,240);
+  }
+
+  window.addEventListener('resize',resize);
+
+  function animate(){
+    requestAnimationFrame(animate);
+    renderer.render(scene,camera);
+  }
+
+  animate();
+}
+</script>
 </body>
+
 </html>
