@@ -259,6 +259,54 @@ function createTrees() {
   createTree(-5, 6, 0.8);
   createTree(5, 6, 0.9);
 }
+// 食物採集點
+function createFoodNode(x, z) {
+  const node = new THREE.Group();
+
+  node.position.set(x, 0, z);
+  node.userData.resourceId = "food";
+  node.userData.resourceAmount = 2;
+
+  world.add(node);
+
+  // 綠色灌木
+  createBall(node, 0, 0.55, 0, 0.65, 0x47783a);
+  createBall(node, -0.35, 0.7, 0.1, 0.4, 0x568c42);
+  createBall(node, 0.35, 0.7, -0.1, 0.4, 0x568c42);
+
+  // 紅色果實
+  createBall(node, -0.25, 0.9, 0.3, 0.12, 0xc83232);
+  createBall(node, 0.2, 0.95, 0.25, 0.12, 0xc83232);
+  createBall(node, 0, 0.75, -0.3, 0.12, 0xc83232);
+
+  resourceModels.push(node);
+}
+
+// 石頭採集點
+function createStoneNode(x, z) {
+  const node = new THREE.Group();
+
+  node.position.set(x, 0, z);
+  node.userData.resourceId = "stone";
+  node.userData.resourceAmount = 2;
+
+  world.add(node);
+
+  createBall(node, 0, 0.45, 0, 0.65, 0x777777);
+  createBall(node, -0.4, 0.35, 0.1, 0.4, 0x929292);
+  createBall(node, 0.35, 0.35, -0.15, 0.42, 0x686868);
+
+  resourceModels.push(node);
+}
+
+// 建立食物與石頭資源
+function createResourceNodes() {
+  createFoodNode(-9, -2);
+  createFoodNode(9, 5);
+
+  createStoneNode(-9, 5);
+  createStoneNode(9, -3);
+}
 // 移除已採集的資源
 export function removeResourceModel(object) {
   if (!object) return;
@@ -849,6 +897,7 @@ export function initScene3D(callback, resourceCallback) {
   createGround();
   createRiver();
   createTrees();
+  createResourceNodes();
   createVillagers();
 
   // 建立四棟建築
