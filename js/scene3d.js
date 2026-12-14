@@ -265,7 +265,7 @@ function createFoodNode(x, z) {
 
   node.position.set(x, 0, z);
   node.userData.resourceId = "food";
-  node.userData.resourceAmount = 2;
+  node.userData.resourceAmount = 1;
 
   world.add(node);
 
@@ -288,7 +288,7 @@ function createStoneNode(x, z) {
 
   node.position.set(x, 0, z);
   node.userData.resourceId = "stone";
-  node.userData.resourceAmount = 2;
+  node.userData.resourceAmount = 1;
 
   world.add(node);
 
