@@ -164,9 +164,18 @@ export function getBuilding(id) {
 }
 
 
+
 export function getAllBuildings() {
-  return Object.keys(BUILDING_DATA).map(id => getBuilding(id));
+  const allIds = [
+    ...Object.keys(BUILDING_DATA),
+    ...Object.keys(BUILDING_CATALOG)
+  ];
+
+  return allIds
+    .filter(id => ownedBuildings[id])
+    .map(id => getBuilding(id));
 }
+
 
 
 export function getUpgradeCost(id) {
