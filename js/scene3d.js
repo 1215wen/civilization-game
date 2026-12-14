@@ -627,7 +627,7 @@ export function updateBuildingModels(levels = {}) {
 
     const stage = Math.min(
       5,
-      Math.floor((level - 1) / 5)
+      Math.floor(level / 5)
     );
 
     const details = group.userData.upgradeDetails || [];
