@@ -214,8 +214,14 @@ function createRiver() {
 // 樹木
 function createTree(x, z, size = 1) {
   const tree = new THREE.Group();
+
   tree.position.set(x, 0, z);
   tree.scale.setScalar(size);
+
+  // 設定為可採集木材的資源
+  tree.userData.resourceId = "wood";
+  tree.userData.resourceAmount = 1;
+
   world.add(tree);
 
   createCylinder(
@@ -228,6 +234,8 @@ function createTree(x, z, size = 1) {
   createBall(tree, -0.4, 2.05, 0.1, 0.58, 0x47783a);
   createBall(tree, 0.4, 2.1, -0.1, 0.55, 0x3d7137);
   createBall(tree, 0, 2.45, 0, 0.48, 0x578a43);
+
+  resourceModels.push(tree);
 }
 
 function createTrees() {
@@ -946,8 +954,21 @@ function setupControls() {
       for (const hit of hits) {
         let object = hit.object;
 
-        while (object && !object.userData.buildingId) {
+        while (
+          object &&
+          !object.userData.buildingId &&
+          !object.userData.resourceId
+        ) {
           object = object.parent;
+        }
+
+        if (object?.userData.resourceId) {
+          onResourceClick?.(
+            object.userData.resourceId,
+            object.userData.resourceAmount,
+            object
+          );
+          break;
         }
 
         if (object?.userData.buildingId) {
