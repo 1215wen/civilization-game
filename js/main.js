@@ -10,7 +10,8 @@ import {
 } from "./buildings.js";
 
 import {
-  addProduction
+  addProduction,
+  addResource
 } from "./resources.js";
 
 import {
@@ -103,6 +104,30 @@ function handleBuild(buildingId) {
   showBuildingDetails(buildingId);
 
   showMessage(result.message || "建築建造成功！");
+}
+// 處理資源採集
+function handleResourceClick(resourceId, amount, object) {
+  if (!resourceId || !amount) return;
+
+  addResource(resourceId, amount);
+
+  // 採集後移除資源物件
+  if (object) {
+    worldRemoveResource(object);
+  }
+
+  updateResourceUI();
+  saveGame();
+
+  const names = {
+    wood: "木材",
+    food: "食物",
+    stone: "石頭"
+  };
+
+  showMessage(
+    `成功採集 ${names[resourceId] || resourceId} +${amount}！`
+  );
 }
 
 // 每秒自動生產資源
