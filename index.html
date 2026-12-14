@@ -110,8 +110,98 @@ document.getElementById("house").textContent=["🛖","🏛️","🏰","🏭","�
 document.getElementById("status").textContent="距離下一次升級還需要努力！";
 localStorage.setItem("civilizationSave",JSON.stringify({wood,food,stone,level}));
 }
-setInterval(()=>{if(level>1){wood+=level-1;food+=level-1;stone+=level-1;update()}},1000);
+
+function saveGame(){
+  localStorage.setItem("civilizationSave",JSON.stringify({
+    wood,food,stone,level,
+    lastSave:Date.now()
+  }));
+}
+
+function update(){
+  document.getElementById("wood").textContent=Math.floor(wood);
+  document.getElementById("food").textContent=Math.floor(food);
+  document.getElementById("stone").textContent=Math.floor(stone);
+  document.getElementById("level").textContent=level;
+
+  document.getElementById("need").textContent=30*level;
+  document.getElementById("foodneed").textContent=20*level;
+  document.getElementById("stoneneed").textContent=10*level;
+
+  document.getElementById("bar").style.width=
+    Math.min(100,wood/(30*level)*100)+"%";
+
+  let ages=["🦴 史前時代","🏺 古代文明","⚔️ 中世紀","🏭 工業時代","🚀 未來文明"];
+  let a=Math.min(4,Math.floor((level-1)/5));
+
+  document.getElementById("age").textContent=ages[a];
+  document.getElementById("house").textContent=
+    ["🛖","🏛️","🏰","🏭","🏙️"][a];
+
+  document.getElementById("rate").textContent=level-1;
+  saveGame();
+}
+
+function collect(){
+  wood++;
+  food++;
+  stone++;
+  update();
+}
+
+function upgrade(){
+  let w=30*level;
+  let f=20*level;
+  let s=10*level;
+
+  if(wood<w||food<f||stone<s){
+    document.getElementById("status").textContent="資源不足！繼續採集吧！";
+    return;
+  }
+
+  wood-=w;
+  food-=f;
+  stone-=s;
+  level++;
+
+  document.getElementById("history").textContent=
+    "恭喜！部落進化至 "+level+" 級！";
+
+  update();
+}
+
+function applyOffline(){
+  let elapsed=Math.max(0,(Date.now()-lastSave)/1000);
+  let seconds=Math.min(elapsed,8*60*60);
+
+  if(level>1&&seconds>0){
+    let gain=(level-1)*seconds;
+    wood+=gain;
+    food+=gain;
+    stone+=gain;
+
+    document.getElementById("status").textContent=
+      "歡迎回來！離線 "+Math.floor(seconds/60)+
+      " 分鐘，獲得每種資源 "+Math.floor(gain)+"！";
+  }
+}
+
+let lastSave=Date.now();
+
+applyOffline();
 update();
+
+setInterval(()=>{
+  if(level>1){
+    wood+=level-1;
+    food+=level-1;
+    stone+=level-1;
+    update();
+  }
+},1000);
+
+window.addEventListener("pagehide",saveGame);
+
 </script>
 </body>
 </html>
