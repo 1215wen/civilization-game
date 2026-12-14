@@ -8,7 +8,9 @@ import {
 import {
   getBuildingLevels,
   setBuildingLevels,
-  getProduction
+  getProduction,
+  getOwnedBuildings,
+  setOwnedBuildings
 } from "./buildings.js";
 
 import { GAME_SETTINGS } from "./gameData.js";
@@ -16,14 +18,19 @@ import { GAME_SETTINGS } from "./gameData.js";
 const SAVE_KEY = "civilizationSave";
 
 export function saveGame() {
+  const resources = getResources();
+  const buildings = getBuildingLevels();
+  const ownedBuildings = getOwnedBuildings();
+
   const data = {
-    version: 2,
-    resources: getResources(),
-    wood: getResources().wood,
-    food: getResources().food,
-    stone: getResources().stone,
-    buildings: getBuildingLevels(),
-    level: getBuildingLevels().hall,
+    version: 3,
+    resources,
+    wood: resources.wood,
+    food: resources.food,
+    stone: resources.stone,
+    buildings,
+    ownedBuildings,
+    level: buildings.hall,
     lastSave: Date.now()
   };
 
@@ -49,27 +56,39 @@ export function loadGame() {
 
     const data = JSON.parse(raw);
 
-    // 相容舊版資源存檔
+    // 載入資源
     const savedResources = data.resources || data;
 
-    const currentResources = getResources();
-
     setResources({
-      wood: Number(savedResources.wood ?? currentResources.wood),
-      food: Number(savedResources.food ?? currentResources.food),
-      stone: Number(savedResources.stone ?? currentResources.stone)
+      wood: savedResources.wood ?? 0,
+      food: savedResources.food ?? 0,
+      stone: savedResources.stone ?? 0
     });
 
-    // 相容舊版部落等級
+    // 載入建築等級
     const levels = {
       ...(data.buildings || {})
     };
 
-    if (!levels.hall && data.level) {
+    if (levels.hall == null && data.level != null) {
       levels.hall = data.level;
     }
 
     setBuildingLevels(levels);
+
+    // 載入建築擁有狀態
+    if (data.ownedBuildings) {
+      setOwnedBuildings(data.ownedBuildings);
+    } else {
+      // 舊版存檔：依照原本建築等級恢復擁有狀態
+      const oldOwnedBuildings = {};
+
+      for (const [id, level] of Object.entries(levels)) {
+        oldOwnedBuildings[id] = Number(level) > 0;
+      }
+
+      setOwnedBuildings(oldOwnedBuildings);
+    }
 
     // 計算離線時間
     const lastSave = Number(data.lastSave) || Date.now();
@@ -87,7 +106,7 @@ export function loadGame() {
       maxSeconds
     );
 
-    // 發放離線生產收益
+    // 發放離線收益
     if (offlineSeconds > 0) {
       addProduction(
         getProduction(),
