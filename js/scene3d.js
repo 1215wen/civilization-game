@@ -235,6 +235,19 @@ function createTree(x, z, size = 1) {
   createBall(tree, 0.4, 2.1, -0.1, 0.55, 0x3d7137);
   createBall(tree, 0, 2.45, 0, 0.48, 0x578a43);
 
+    // 建立隱形點擊範圍
+  const hitArea = new THREE.Mesh(
+    new THREE.SphereGeometry(1.3, 16, 12),
+    new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false
+    })
+  );
+
+  hitArea.position.set(0, 1.8, 0);
+  tree.add(hitArea);
+  
   resourceModels.push(tree);
 }
 
