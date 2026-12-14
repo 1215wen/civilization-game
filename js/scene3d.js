@@ -723,7 +723,7 @@ function createVillagers() {
 }
 
 // 場景初始化
-export function initScene3D(callback) {
+export function initScene3D(callback, resourceCallback) {
   const container = document.getElementById("scene3d");
 
   if (!container) {
@@ -731,6 +731,7 @@ export function initScene3D(callback) {
   }
 
   onBuildingClick = callback;
+  onResourceClick = resourceCallback;
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0xa8c9d4);
