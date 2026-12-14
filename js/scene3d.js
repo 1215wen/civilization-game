@@ -246,6 +246,34 @@ function createTrees() {
   createTree(-5, 6, 0.8);
   createTree(5, 6, 0.9);
 }
+// 移除已採集的資源
+export function removeResourceModel(object) {
+  if (!object) return;
+
+  if (object.parent) {
+    object.parent.remove(object);
+  }
+
+  const index = resourceModels.indexOf(object);
+
+  if (index !== -1) {
+    resourceModels.splice(index, 1);
+  }
+
+  object.traverse(child => {
+    if (child.geometry) {
+      child.geometry.dispose();
+    }
+
+    if (child.material) {
+      if (Array.isArray(child.material)) {
+        child.material.forEach(material => material.dispose());
+      } else {
+        child.material.dispose();
+      }
+    }
+  });
+}
 
 // 房屋斜屋頂
 function createRoof(parent, width, depth, height, color) {
