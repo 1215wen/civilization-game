@@ -1,0 +1,183 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #b8df9b;
+  color: #443725;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #426c3d;
+  color: white;
+  text-align: center;
+  padding: 18px 10px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+header p {
+  margin: 7px 0 0;
+  font-size: 13px;
+}
+
+#game {
+  width: 100%;
+  max-width: 700px;
+  margin: auto;
+  padding: 12px;
+}
+
+#game section {
+  background: #fff9e9;
+  border: 2px solid #829e60;
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+#resourcePanel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.resource-card {
+  background: #eaf4db;
+  border-radius: 12px;
+  padding: 12px 4px;
+  text-align: center;
+}
+
+.resource-icon {
+  font-size: 25px;
+}
+
+.resource-name {
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.resource-value {
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+#scene3d {
+  height: 350px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #a8def2;
+  touch-action: none;
+}
+
+#scene3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.building-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.building-card {
+  background: #edf3df;
+  border-radius: 13px;
+  padding: 12px;
+  text-align: center;
+}
+
+.building-icon {
+  font-size: 32px;
+}
+
+.building-name {
+  font-weight: bold;
+  margin: 7px 0;
+}
+
+.building-level {
+  color: #68834f;
+  font-weight: bold;
+}
+
+.game-button {
+  border: 0;
+  border-radius: 11px;
+  padding: 12px;
+  margin-top: 8px;
+  width: 100%;
+  background: #e8ad4e;
+  color: #44321f;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.game-button.primary {
+  background: #69a64c;
+  color: white;
+}
+
+.game-button:disabled {
+  opacity: 0.45;
+}
+
+.detail-title {
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.detail-info {
+  line-height: 2;
+}
+
+.small-text {
+  color: #746b59;
+  font-size: 12px;
+}
+
+#loadingScreen {
+  position: fixed;
+  inset: 0;
+  background: #426c3d;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  font-size: 18px;
+}
+
+#loadingScreen div {
+  font-size: 55px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 380px) {
+  #game {
+    padding: 8px;
+  }
+
+  #scene3d {
+    height: 300px;
+  }
+
+  .resource-value {
+    font-size: 16px;
+  }
+}
