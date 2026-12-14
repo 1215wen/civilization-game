@@ -7,16 +7,21 @@ import {
 
 import {
   BUILDING_DATA,
+  BUILDING_CATALOG,
   getBuilding,
   getUpgradeCost,
   getProduction,
-  getBuildingLevels
+  getBuildingLevels,
+  getOwnedBuildings,
+  getAllBuildings,
+  buildBuilding
 } from "./buildings.js";
 
-let selectedBuilding = "hall";
+let selectedBuilding = null;
 
 let uiActions = {
-  onUpgrade: null
+  onUpgrade: null,
+  onBuild: null
 };
 
 const resourceNames = {
@@ -115,10 +120,10 @@ export function updateCivilizationUI() {
   if (!panel) return;
 
   const levels = getBuildingLevels() || {};
-  const hallLevel = levels.hall || 1;
+  const hallLevel = levels.hall || 0;
 
   const eraIndex = Math.min(
-    Math.floor((hallLevel - 1) / 5),
+    Math.max(0, Math.floor((Math.max(1, hallLevel) - 1) / 5)),
     ERAS.length - 1
   );
 
@@ -133,7 +138,7 @@ export function updateCivilizationUI() {
     <div class="civilization-info">
       <span>🏛️ 文明時代</span>
       <strong>${eraName}</strong>
-      <span>族長大廳 Lv.${hallLevel}</span>
+      <span>${hallLevel > 0 ? `族長大廳 Lv.${hallLevel}` : "族長大廳尚未建造"}</span>
     </div>
   `;
 }
@@ -143,34 +148,75 @@ export function renderBuildingList() {
   const panel = document.getElementById("buildingPanel");
   if (!panel) return;
 
+  const buildings = getAllBuildings();
+
   panel.innerHTML = `
     <h2>🏘️ 我的文明建築</h2>
     <div class="building-list">
-      ${Object.entries(BUILDING_DATA).map(([id, data]) => {
-        const building = getBuildingInfo(id);
-        const levels = getBuildingLevels() || {};
-        const level = levels[id] || 1;
-
-        const name = building.name || data.name || id;
-        const icon = building.icon || data.icon || "🏠";
-
-        return `
-          <button
-            class="building-card ${selectedBuilding === id ? "selected" : ""}"
-            data-building="${id}"
-          >
-            <span class="building-icon">${icon}</span>
-            <span class="building-name">${name}</span>
-            <span class="building-level">Lv.${level}</span>
-          </button>
-        `;
-      }).join("")}
+      ${
+        buildings.length > 0
+          ? buildings.map(building => `
+              <button
+                class="building-card ${selectedBuilding === building.id ? "selected" : ""}"
+                data-building="${building.id}"
+              >
+                <span class="building-icon">${building.icon || "🏠"}</span>
+                <span class="building-name">${building.name}</span>
+                <span class="building-level">Lv.${building.level}</span>
+              </button>
+            `).join("")
+          : "<p>目前還沒有建築，先收集資源再開始建造吧！</p>"
+      }
     </div>
   `;
 
   panel.querySelectorAll("[data-building]").forEach(button => {
     button.addEventListener("click", () => {
       showBuildingDetails(button.dataset.building);
+    });
+  });
+}
+// 顯示可建造建築
+export function renderBuildList() {
+  const panel = document.getElementById("actionPanel");
+  if (!panel) return;
+
+  const owned = getOwnedBuildings();
+  const catalog = {
+    ...BUILDING_DATA,
+    ...BUILDING_CATALOG
+  };
+
+  const available = Object.entries(catalog)
+    .filter(([id]) => !owned[id]);
+
+  panel.innerHTML = `
+    <h2>🔨 可建造建築</h2>
+    <div class="building-list">
+      ${
+        available.length > 0
+          ? available.map(([id, building]) => `
+              <button
+                class="building-card"
+                data-build="${id}"
+              >
+                <span class="building-icon">${building.icon || "🏠"}</span>
+                <span class="building-name">${building.name}</span>
+                <span class="building-level">建造</span>
+              </button>
+            `).join("")
+          : "<p>所有建築都已建造！</p>"
+      }
+    </div>
+  `;
+
+  panel.querySelectorAll("[data-build]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.build;
+
+      if (typeof uiActions.onBuild === "function") {
+        uiActions.onBuild(id);
+      }
     });
   });
 }
@@ -263,6 +309,7 @@ export function updateUI() {
   updateResourceUI();
   updateCivilizationUI();
   renderBuildingList();
+  renderBuildList();
 
   if (selectedBuilding) {
     showBuildingDetails(selectedBuilding);
