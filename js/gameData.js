@@ -85,7 +85,7 @@ export const ITEMS = {
 
 export const GAME_SETTINGS = {
   offlineLimitHours: 8,
-  saveIntervalSeconds: 10,
+  saveInterval: 10000,
   startingResources: {
     wood: 100,
     food: 100,
