@@ -73,11 +73,13 @@ button:active{transform:scale(.96)}
 </main>
 <script>
 let wood=0,food=0,stone=0,level=1;
+let lastSave=Date.now();
 let saved=localStorage.getItem("civilizationSave");
 if(saved){
 try{
 let s=JSON.parse(saved);
 wood=s.wood||0;food=s.food||0;stone=s.stone||0;level=s.level||1;
+  lastSave=s.lastSave||Date.now();
 }catch(e){}
 }
 function collect(){
@@ -186,7 +188,7 @@ function applyOffline(){
   }
 }
 
-let lastSave=Date.now();
+  
 
 applyOffline();
 update();
