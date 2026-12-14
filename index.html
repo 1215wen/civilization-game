@@ -3,32 +3,37 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>文明大進化</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#b9e8a0;color:#3c3526;font-family:Arial,sans-serif}
-header{background:#426c3d;color:white;text-align:center;padding:18px}
-h1{margin:0;font-size:27px}
-main{max-width:600px;margin:auto;padding:14px}
-.panel{background:#fff9e8;border:3px solid #789c56;border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 4px #79965d}
-.resources{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.resource{background:#e9f5d8;border-radius:12px;padding:10px;text-align:center;font-weight:bold}
-.scene{height:240px;border-radius:18px;background:linear-gradient(#8bd7ef 0 58%,#8cbd58 58%);position:relative;overflow:hidden;text-align:center}
-.sun{position:absolute;right:30px;top:20px;font-size:38px}
-.tree{position:absolute;font-size:48px;bottom:38px}
-.house{position:absolute;font-size:75px;bottom:38px;left:42%;filter:drop-shadow(0 5px 2px #567)}
-.people{position:absolute;bottom:12px;left:15%;font-size:35px}
-button{border:0;border-radius:12px;background:#e9a843;color:#392b19;font-weight:bold;padding:13px;margin:4px;font-size:16px;cursor:pointer}
-button:active{transform:scale(.96)}
-.big{width:100%;background:#68a84e;color:white;font-size:19px;padding:16px}
-.progress{height:15px;background:#ddd;border-radius:10px;overflow:hidden}
-.bar{height:100%;background:#70b94f;width:0%}
-.small{font-size:13px;color:#70644e}
+body{margin:0;background:#b8df9b;color:#443725;font-family:Arial,sans-serif}
+header{background:#426c3d;color:white;text-align:center;padding:16px}
+h1{margin:0;font-size:25px}
+main{max-width:650px;margin:auto;padding:12px}
+.panel{background:#fff9e9;border:2px solid #829e60;border-radius:17px;padding:13px;margin:11px 0}
+.resources{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.resource{background:#eaf4db;border-radius:12px;padding:10px 3px;text-align:center;font-weight:bold}
+#scene3d{height:340px;border-radius:16px;overflow:hidden;background:#a8def2;touch-action:none}
+#scene3d canvas{display:block;width:100%;height:100%}
+button{border:0;border-radius:11px;background:#e8ad4e;padding:12px;font-weight:bold;font-size:15px;color:#44321f}
+button:disabled{opacity:.45}
+.full{width:100%;background:#69a64c;color:white}
+.building-list{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.building-card{background:#edf3df;border-radius:12px;padding:12px;text-align:center}
+.building-card button{width:100%;margin-top:8px}
+#upgradePanel{display:none;border:3px solid #d5a64e}
+#buildingName{font-size:21px;font-weight:bold}
+.stats{line-height:2}
+.small{font-size:12px;color:#746b59}
 </style>
 </head>
 <body>
-<header><h1>🌍 文明大進化</h1><div>從史前部落開始你的文明</div></header>
+<header>
+<h1>🌍 文明大進化</h1>
+<div>建立你的偉大文明</div>
+</header>
+
 <main>
 <div class="panel">
 <strong>📦 部落資源</strong>
@@ -38,337 +43,474 @@ button:active{transform:scale(.96)}
 <div class="resource">🪨 石頭<br><span id="stone">0</span></div>
 </div>
 </div>
-<div class="panel">
-<strong id="age">🦴 史前時代</strong>
 
-<div class="scene" id="scene3d">
+<div class="panel">
+<strong id="era">🦴 史前時代</strong>
+<p class="small">用手指拖曳旋轉主城，點擊建築進行管理。</p>
+<div id="scene3d"></div>
 </div>
-<div id="house" style="display:none">🛖</div>
 
-<p style="text-align:center">🏕️ <b id="level">1</b> 級部落</p>
-<div class="progress"><div class="bar" id="bar"></div></div>
-<p class="small" id="status">努力採集，讓文明成長！</p>
-</div>
 <div class="panel">
-<strong>🪓 資源採集</strong>
-<button class="big" onclick="collect()">⛏️ 點擊採集資源 +1</button>
-<p class="small">每次點擊可獲得木材、食物和石頭。</p>
+<strong>🏗️ 我的建築</strong>
+<p class="small">每棟建築都有獨立等級及生產能力。</p>
+<div class="building-list" id="buildingList"></div>
 </div>
+
+<div class="panel" id="upgradePanel">
+<div id="buildingName">建築名稱</div>
+<p id="buildingLevel"></p>
+<div class="stats" id="buildingStats"></div>
+<hr>
+<strong>升級所需資源</strong>
+<div id="buildingCost" class="stats"></div>
+<button class="full" id="upgradeButton">⬆️ 升級這棟建築</button>
+<button style="width:100%;margin-top:8px" onclick="closePanel()">關閉</button>
+</div>
+
 <div class="panel">
-<strong>🏗️ 部落建設</strong>
-<p>升級需要：木材 <span id="need">30</span>、食物 <span id="foodneed">20</span>、石頭 <span id="stoneneed">10</span></p>
-<button class="big" onclick="upgrade()">⬆️ 升級部落</button>
+<strong>🪓 手動採集</strong>
+<p class="small">點擊可獲得額外資源。</p>
+<button class="full" onclick="collect()">⛏️ 採集資源 +1</button>
 </div>
-<div class="panel">
-<strong>⚙️ 自動生產</strong>
-<p>每秒自動獲得木材、食物、石頭。</p>
-<p>目前每秒：<b id="rate">0</b> 組資源</p>
-</div>
+
 <div class="panel">
 <strong>📜 文明紀錄</strong>
 <p id="history">你的部落剛剛建立。</p>
+<p id="offlineMessage" class="small"></p>
 </div>
 </main>
+
 <script>
-let wood=0,food=0,stone=0,level=1;
-let lastSave=Date.now();
-let saved=localStorage.getItem("civilizationSave");
-if(saved){
-try{
-let s=JSON.parse(saved);
-wood=s.wood||0;food=s.food||0;stone=s.stone||0;level=s.level||1;
-  lastSave=s.lastSave||Date.now();
-}catch(e){}
+const KEY="civilizationSave";
+
+const old=(()=>{
+ try{return JSON.parse(localStorage.getItem(KEY))||{}}
+ catch(e){return {}}
+})();
+
+let wood=Number(old.wood)||0;
+let food=Number(old.food)||0;
+let stone=Number(old.stone)||0;
+
+const buildings={
+ lumber:{
+  name:"🪵 木材工坊",
+  level:1,
+  base:[30,20,10],
+  rate:2,
+  color:0xb98249,
+  position:[-3,0,-1],
+  type:"lumber"
+ },
+ farm:{
+  name:"🍖 食物農場",
+  level:1,
+  base:[20,30,10],
+  rate:2,
+  color:0xd4a04c,
+  position:[3,0,-1],
+  type:"farm"
+ },
+ quarry:{
+  name:"🪨 採石場",
+  level:1,
+  base:[20,20,30],
+  rate:2,
+  color:0x92999b,
+  position:[-3,0,2],
+  type:"quarry"
+ },
+ hall:{
+  name:"🏛️ 族長大廳",
+  level:1,
+  base:[50,50,50],
+  rate:0,
+  color:0xb78b58,
+  position:[3,0,2],
+  type:"hall"
+ }
+};
+
+// 保留舊版部落等級
+buildings.hall.level=Math.max(1,Number(old.level)||1);
+
+// 讀取新版本建築等級
+if(old.buildings){
+ for(const id in buildings){
+  buildings[id].level=Math.max(
+   1,Number(old.buildings[id])||buildings[id].level
+  );
+ }
 }
-function collect(){
-wood+=1;food+=1;stone+=1;update();
+
+let selected=null;
+let lastSave=Number(old.lastSave)||Date.now();
+
+// 離線收益，最多八小時
+const offlineSeconds=Math.min(
+ Math.max(0,(Date.now()-lastSave)/1000),
+ 8*60*60
+);
+
+function rateOf(id){
+ return buildings[id].level*buildings[id].rate;
 }
-function upgrade(){
-let w=30*level,f=20*level,s=10*level;
-if(wood<w||food<f||stone<s){
-document.getElementById("status").textContent="資源不足！繼續採集吧！";
-return;
-}
-wood-=w;food-=f;stone-=s;level++;
-document.getElementById("history").textContent="恭喜！部落進化至 "+level+" 級！";
-update();
-}
-function update(){
-document.getElementById("wood").textContent=Math.floor(wood);
-document.getElementById("food").textContent=Math.floor(food);
-document.getElementById("stone").textContent=Math.floor(stone);
-document.getElementById("level").textContent=level;
-document.getElementById("need").textContent=30*level;
-document.getElementById("foodneed").textContent=20*level;
-document.getElementById("stoneneed").textContent=10*level;
-document.getElementById("bar").style.width=(Math.min(100,(wood/(30*level))*100))+"%";
-document.getElementById("rate").textContent=level-1;
-let ages=["🦴 史前時代","🏺 古代文明","⚔️ 中世紀","🏭 工業時代","🚀 未來文明"];
-let a=Math.min(4,Math.floor((level-1)/5));
-document.getElementById("age").textContent=ages[a];
-document.getElementById("house").textContent=["🛖","🏛️","🏰","🏭","🏙️"][a];
-document.getElementById("status").textContent="距離下一次升級還需要努力！";
-localStorage.setItem("civilizationSave",JSON.stringify({wood,food,stone,level}));
+
+if(offlineSeconds>0){
+ wood+=rateOf("lumber")*offlineSeconds;
+ food+=rateOf("farm")*offlineSeconds;
+ stone+=rateOf("quarry")*offlineSeconds;
 }
 
 function saveGame(){
-  localStorage.setItem("civilizationSave",JSON.stringify({
-    wood,food,stone,level,
-    lastSave:Date.now()
-  }));
-}
-
-function update(){
-  document.getElementById("wood").textContent=Math.floor(wood);
-  document.getElementById("food").textContent=Math.floor(food);
-  document.getElementById("stone").textContent=Math.floor(stone);
-  document.getElementById("level").textContent=level;
-
-  document.getElementById("need").textContent=30*level;
-  document.getElementById("foodneed").textContent=20*level;
-  document.getElementById("stoneneed").textContent=10*level;
-
-  document.getElementById("bar").style.width=
-    Math.min(100,wood/(30*level)*100)+"%";
-
-  let ages=["🦴 史前時代","🏺 古代文明","⚔️ 中世紀","🏭 工業時代","🚀 未來文明"];
-  let a=Math.min(4,Math.floor((level-1)/5));
-
-  document.getElementById("age").textContent=ages[a];
-  document.getElementById("house").textContent=
-    ["🛖","🏛️","🏰","🏭","🏙️"][a];
-
-  document.getElementById("rate").textContent=level-1;
-  saveGame();
+ const data={
+  wood,food,stone,
+  level:buildings.hall.level,
+  buildings:{
+   lumber:buildings.lumber.level,
+   farm:buildings.farm.level,
+   quarry:buildings.quarry.level,
+   hall:buildings.hall.level
+  },
+  lastSave:Date.now()
+ };
+ localStorage.setItem(KEY,JSON.stringify(data));
 }
 
 function collect(){
-  wood++;
-  food++;
-  stone++;
-  update();
+ wood+=1;
+ food+=1;
+ stone+=1;
+ updateUI();
 }
 
-function upgrade(){
-  let w=30*level;
-  let f=20*level;
-  let s=10*level;
-
-  if(wood<w||food<f||stone<s){
-    document.getElementById("status").textContent="資源不足！繼續採集吧！";
-    return;
-  }
-
-  wood-=w;
-  food-=f;
-  stone-=s;
-  level++;
-
-  document.getElementById("history").textContent=
-    "恭喜！部落進化至 "+level+" 級！";
-
-  update();
+function upgradeCost(b){
+ const n=b.level;
+ return b.base.map(v=>Math.floor(v*Math.pow(n,1.65)));
 }
 
-function applyOffline(){
-  let elapsed=Math.max(0,(Date.now()-lastSave)/1000);
-  let seconds=Math.min(elapsed,8*60*60);
+function updateUI(){
+ document.getElementById("wood").textContent=Math.floor(wood);
+ document.getElementById("food").textContent=Math.floor(food);
+ document.getElementById("stone").textContent=Math.floor(stone);
 
-  if(level>1&&seconds>0){
-    let gain=(level-1)*seconds;
-    wood+=gain;
-    food+=gain;
-    stone+=gain;
+ const ages=[
+  "🦴 史前時代","🏺 古代文明","⚔️ 中世紀",
+  "🏭 工業時代","🚀 未來文明"
+ ];
+ const age=Math.min(4,Math.floor((buildings.hall.level-1)/5));
+ document.getElementById("era").textContent=ages[age];
 
-    document.getElementById("status").textContent=
-      "歡迎回來！離線 "+Math.floor(seconds/60)+
-      " 分鐘，獲得每種資源 "+Math.floor(gain)+"！";
-  }
+ const list=document.getElementById("buildingList");
+ list.innerHTML="";
+
+ for(const id in buildings){
+  const b=buildings[id];
+  const rate=rateOf(id);
+  const div=document.createElement("div");
+  div.className="building-card";
+
+  div.innerHTML=`
+   <strong>${b.name}</strong>
+   <div>Lv.${b.level}</div>
+   <div class="small">${rate>0?"每秒生產 "+rate:"文明解鎖中心"}</div>
+   <button onclick="openBuilding('${id}')">查看 / 升級</button>
+  `;
+  list.appendChild(div);
+ }
+
+ updateBuildingModels();
+ saveGame();
 }
 
-  
+function openBuilding(id){
+ selected=id;
+ const b=buildings[id];
+ const cost=upgradeCost(b);
 
-applyOffline();
-update();
+ document.getElementById("upgradePanel").style.display="block";
+ document.getElementById("buildingName").textContent=b.name;
+ document.getElementById("buildingLevel").textContent="目前等級：Lv."+b.level;
+
+ document.getElementById("buildingStats").innerHTML=
+  "目前產量：每秒 "+rateOf(id)+"<br>"+
+  "升級後等級：Lv."+(b.level+1)+"<br>"+
+  "升級後產量：每秒 "+(b.level+1)*b.rate;
+
+ document.getElementById("buildingCost").innerHTML=
+  "🪵 木材："+cost[0]+"<br>"+
+  "🍖 食物："+cost[1]+"<br>"+
+  "🪨 石頭："+cost[2];
+
+ document.getElementById("upgradeButton").disabled=
+  wood<cost[0]||food<cost[1]||stone<cost[2];
+
+ document.getElementById("upgradeButton").onclick=upgradeSelected;
+
+ document.getElementById("upgradePanel").scrollIntoView({
+  behavior:"smooth",block:"nearest"
+ });
+}
+
+function closePanel(){
+ document.getElementById("upgradePanel").style.display="none";
+ selected=null;
+}
+
+function upgradeSelected(){
+ if(!selected)return;
+
+ const b=buildings[selected];
+ const cost=upgradeCost(b);
+
+ if(wood<cost[0]||food<cost[1]||stone<cost[2]){
+  alert("資源不足，請繼續採集！");
+  return;
+ }
+
+ wood-=cost[0];
+ food-=cost[1];
+ stone-=cost[2];
+
+ b.level++;
+
+ document.getElementById("history").textContent=
+  b.name+" 已升級至 Lv."+b.level+"！";
+
+ updateUI();
+ openBuilding(selected);
+}
 
 setInterval(()=>{
-  if(level>1){
-    wood+=level-1;
-    food+=level-1;
-    stone+=level-1;
-    update();
-  }
+ wood+=rateOf("lumber");
+ food+=rateOf("farm");
+ stone+=rateOf("quarry");
+ updateUI();
 },1000);
 
-window.addEventListener("pagehide",saveGame);
-
-</script>
-  
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
-
-const container = document.getElementById('scene3d');
-
-if (container) {
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#a8def2');
-
-  const camera = new THREE.PerspectiveCamera(
-    45,
-    container.clientWidth / 240,
-    0.1,
-    100
-  );
-  camera.position.set(8, 7, 10);
-  camera.lookAt(0, 0, 0);
-
-  const renderer = new THREE.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-  renderer.setSize(container.clientWidth,240);
-  renderer.shadowMap.enabled = true;
-  container.innerHTML = '';
-  container.appendChild(renderer.domElement);
-
-  const world = new THREE.Group();
-  scene.add(world);
-
-  scene.add(new THREE.HemisphereLight(0xffffff,0x71934e,2));
-
-  const sunlight = new THREE.DirectionalLight(0xffffff,2);
-  sunlight.position.set(5,10,7);
-  sunlight.castShadow = true;
-  scene.add(sunlight);
-
-  function material(color){
-    return new THREE.MeshStandardMaterial({color,roughness:0.9});
-  }
-
-  function block(x,y,z,sx,sy,sz,color){
-    const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(sx,sy,sz),
-      material(color)
-    );
-    mesh.position.set(x,y,z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    world.add(mesh);
-    return mesh;
-  }
-
-  function sphere(x,y,z,r,color){
-    const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(r,16,12),
-      material(color)
-    );
-    mesh.position.set(x,y,z);
-    mesh.castShadow = true;
-    world.add(mesh);
-    return mesh;
-  }
-
-  // 草地
-  block(0,-0.3,0,12,0.5,12,'#79bb50');
-
-  // 河流
-  const river = new THREE.Mesh(
-    new THREE.BoxGeometry(12,0.08,1.2),
-    material('#55c9e8')
-  );
-  river.position.set(0,-0.02,4);
-  world.add(river);
-
-  // 樹木
-  function tree(x,z){
-    block(x,0.35,z,0.35,1,0.35,'#79502e');
-    sphere(x,1.2,z,0.85,'#399b48');
-    sphere(x-0.35,1.55,z,0.55,'#54b95c');
-    sphere(x+0.35,1.5,z,0.55,'#54b95c');
-  }
-
-  tree(-4,-3);
-  tree(-4,1);
-  tree(4,-3);
-  tree(4,1);
-  tree(3,-1);
-
-  // 史前部落房屋
-  function hut(x,z){
-    block(x,0.65,z,1.8,1.3,1.8,'#bd8851');
-
-    const roof = new THREE.Mesh(
-      new THREE.ConeGeometry(1.5,1.5,4),
-      material('#8b5733')
-    );
-    roof.position.set(x,1.95,z);
-    roof.rotation.y=Math.PI/4;
-    roof.castShadow=true;
-    world.add(roof);
-
-    block(x,0.45,z+0.92,0.55,0.9,0.12,'#493225');
-  }
-
-  hut(-1.5,-1);
-  hut(1.5,-1);
-  hut(0,1.5);
-
-  // Q版村民
-  function villager(x,z,shirt){
-    sphere(x,0.55,z,0.35,shirt);
-    sphere(x,1.05,z,0.28,'#f0bd87');
-    sphere(x-0.1,1.1,z+0.24,0.045,'#30251c');
-    sphere(x+0.1,1.1,z+0.24,0.045,'#30251c');
-
-    block(x,0.12,z,0.2,0.3,0.2,'#62432e');
-  }
-
-  villager(-2,3,'#e8a34e');
-  villager(0,3,'#5798d0');
-  villager(2,3,'#d87878');
-
-  // 手指拖曳旋轉
-  let dragging=false;
-  let lastX=0;
-
-  renderer.domElement.style.touchAction='none';
-
-  renderer.domElement.addEventListener('pointerdown',e=>{
-    dragging=true;
-    lastX=e.clientX;
-  });
-
-  window.addEventListener('pointerup',()=>{
-    dragging=false;
-  });
-
-  window.addEventListener('pointermove',e=>{
-    if(!dragging)return;
-    world.rotation.y+=(e.clientX-lastX)*0.01;
-    lastX=e.clientX;
-  });
-
-  // 縮放
-  renderer.domElement.addEventListener('wheel',e=>{
-    camera.position.multiplyScalar(e.deltaY>0?1.08:0.92);
-    camera.position.clampLength(7,22);
-  });
-
-  function resize(){
-    const w=container.clientWidth;
-    camera.aspect=w/240;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w,240);
-  }
-
-  window.addEventListener('resize',resize);
-
-  function animate(){
-    requestAnimationFrame(animate);
-    renderer.render(scene,camera);
-  }
-
-  animate();
+if(offlineSeconds>0){
+ document.getElementById("offlineMessage").textContent=
+  "歡迎回來！離線 "+Math.floor(offlineSeconds/60)+
+  " 分鐘，已領取木材、食物及石頭收益。";
 }
+
+window.addEventListener("pagehide",saveGame);
+updateUI();
+
+// ===========================
+// 3D 主城
+// ===========================
+
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const container=document.getElementById("scene3d");
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color("#a8def2");
+
+const camera=new THREE.PerspectiveCamera(
+ 45,container.clientWidth/340,0.1,100
+);
+camera.position.set(10,10,12);
+camera.lookAt(0,0,0);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(container.clientWidth,340);
+renderer.shadowMap.enabled=true;
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x718c52,2));
+
+const light=new THREE.DirectionalLight(0xffffff,2);
+light.position.set(5,10,8);
+light.castShadow=true;
+scene.add(light);
+
+const world=new THREE.Group();
+scene.add(world);
+
+function mat(color){
+ return new THREE.MeshStandardMaterial({
+  color,roughness:0.85
+ });
+}
+
+function box(x,y,z,sx,sy,sz,color,parent=world){
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(sx,sy,sz),mat(color)
+ );
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
+
+function ball(x,y,z,r,color,parent=world){
+ const m=new THREE.Mesh(
+  new THREE.SphereGeometry(r,16,12),mat(color)
+ );
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ parent.add(m);
+ return m;
+}
+
+// 草地
+box(0,-0.3,0,12,0.5,12,0x79bb50);
+
+// 河流
+box(0,-0.02,4,12,0.08,1.2,0x55c9e8);
+
+// 樹木
+function tree(x,z){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ world.add(g);
+ box(0,0.4,0,0.3,0.9,0.3,0x79502e,g);
+ ball(0,1.2,0,0.75,0x399b48,g);
+ ball(-0.35,1.45,0,0.48,0x54b95c,g);
+ ball(0.35,1.45,0,0.48,0x54b95c,g);
+}
+tree(-5,-4);tree(-5,2);tree(5,-4);tree(5,2);
+
+// 建築模型
+const models={};
+
+function createBuilding(id){
+ const b=buildings[id];
+ const group=new THREE.Group();
+ group.position.set(...b.position);
+ group.userData.buildingId=id;
+
+ if(id==="hall"){
+  box(0,0.7,0,2,1.4,2,0xb78b58,group);
+  box(0,1.65,0,2.4,0.25,2.4,0xd5b16b,group);
+  ball(0,2.15,0,0.55,0xf2c85d,group);
+ }else{
+  box(0,0.6,0,1.8,1.2,1.8,b.color,group);
+  const roof=new THREE.Mesh(
+   new THREE.ConeGeometry(1.45,1.25,4),
+   mat(id==="farm"?0xb77c39:id==="quarry"?0x777e83:0x85512f)
+  );
+  roof.position.y=1.8;
+  roof.rotation.y=Math.PI/4;
+  roof.castShadow=true;
+  group.add(roof);
+  box(0,0.4,0.93,0.5,0.8,0.12,0x493225,group);
+ }
+
+ // 點擊區域
+ const hit=new THREE.Mesh(
+  new THREE.BoxGeometry(2.8,3,2.8),
+  new THREE.MeshBasicMaterial({visible:false})
+ );
+ hit.position.y=1;
+ hit.userData.buildingId=id;
+ group.add(hit);
+
+ world.add(group);
+ models[id]=group;
+}
+
+for(const id in buildings)createBuilding(id);
+
+// 村民
+function villager(x,z,color){
+ const g=new THREE.Group();
+ g.position.set(x,0,z);
+ world.add(g);
+ ball(0,0.55,0,0.32,color,g);
+ ball(0,1.05,0,0.27,0xf0bd87,g);
+ ball(-0.1,1.1,0.23,0.04,0x30251c,g);
+ ball(0.1,1.1,0.23,0.04,0x30251c,g);
+}
+villager(-2,4,0xe8a34e);
+villager(0,4,0x5798d0);
+villager(2,4,0xd87878);
+
+// 建築等級外觀變化
+function updateBuildingModels(){
+ for(const id in models){
+  const lv=buildings[id].level;
+  models[id].scale.setScalar(1+Math.min(lv-1,10)*0.035);
+ }
+}
+
+// 點擊建築
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+let dragging=false;
+let startX=0;
+let startY=0;
+let moved=false;
+
+renderer.domElement.style.touchAction="none";
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+ dragging=true;
+ moved=false;
+ startX=e.clientX;
+ startY=e.clientY;
+});
+
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(!dragging)return;
+ const dx=e.clientX-startX;
+ const dy=e.clientY-startY;
+
+ if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+
+ if(moved){
+  world.rotation.y+=dx*0.008;
+  startX=e.clientX;
+  startY=e.clientY;
+ }
+});
+
+renderer.domElement.addEventListener("pointerup",e=>{
+ if(!dragging)return;
+ dragging=false;
+
+ if(moved)return;
+
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+
+ raycaster.setFromCamera(pointer,camera);
+ const hits=raycaster.intersectObjects(world.children,true);
+
+ for(const hit of hits){
+  let obj=hit.object;
+  while(obj&& !obj.userData.buildingId)obj=obj.parent;
+  if(obj&&obj.userData.buildingId){
+   openBuilding(obj.userData.buildingId);
+   break;
+  }
+ }
+});
+
+renderer.domElement.addEventListener("wheel",e=>{
+ camera.position.multiplyScalar(e.deltaY>0?1.08:0.92);
+ camera.position.clampLength(8,23);
+});
+
+function resize(){
+ const w=container.clientWidth;
+ camera.aspect=w/340;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,340);
+}
+window.addEventListener("resize",resize);
+
+function animate(){
+ requestAnimationFrame(animate);
+ renderer.render(scene,camera);
+}
+animate();
 </script>
 </body>
-
 </html>
