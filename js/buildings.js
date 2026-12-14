@@ -51,6 +51,77 @@ export const BUILDING_DATA = {
   }
 };
 
+// 可建造建築目錄（尚未建造的建築）
+export const BUILDING_CATALOG = {
+  warehouse: {
+    id: "warehouse",
+    name: "倉庫",
+    icon: "📦",
+    description: "擴大木材、食物和石頭的儲存上限",
+    buildCost: {
+      wood: 100,
+      food: 80,
+      stone: 50
+    },
+    unlockHallLevel: 2,
+    effect: {
+      storageBonus: 1000
+    },
+    color: 0x98734c
+  },
+
+  barracks: {
+    id: "barracks",
+    name: "兵營",
+    icon: "⚔️",
+    description: "訓練士兵，建立部落軍隊",
+    buildCost: {
+      wood: 150,
+      food: 120,
+      stone: 80
+    },
+    unlockHallLevel: 3,
+    effect: {
+      troopTraining: true
+    },
+    color: 0x8b6548
+  },
+
+  blacksmith: {
+    id: "blacksmith",
+    name: "鐵匠鋪",
+    icon: "🔨",
+    description: "製作武器、盔甲和裝備",
+    buildCost: {
+      wood: 180,
+      food: 100,
+      stone: 150
+    },
+    unlockHallLevel: 4,
+    effect: {
+      equipmentCrafting: true
+    },
+    color: 0x777777
+  },
+
+  research: {
+    id: "research",
+    name: "研究所",
+    icon: "🔬",
+    description: "研究科技，解鎖文明新能力",
+    buildCost: {
+      wood: 200,
+      food: 150,
+      stone: 200
+    },
+    unlockHallLevel: 5,
+    effect: {
+      technologyResearch: true
+    },
+    color: 0x668899
+  }
+};
+
 let buildingLevels = {
   lumber: 1,
   farm: 1,
