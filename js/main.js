@@ -61,9 +61,14 @@ function showStartupError(error) {
 }
 
 // 更新 3D 建築外觀
+
 function refreshScene() {
-  updateBuildingModels(getBuildingLevels());
+  updateBuildingModels(
+    getBuildingLevels(),
+    getOwnedBuildings()
+  );
 }
+
 
 // 升級單棟建築
 function handleUpgrade(buildingId) {
