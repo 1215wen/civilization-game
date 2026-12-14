@@ -24,6 +24,7 @@ import {
 
 import {
   updateUI,
+  updateResourceUI,
   showBuildingDetails,
   showMessage,
   setUIActions
@@ -93,7 +94,7 @@ function startProduction() {
       addProduction(production, 1);
     }
 
-    updateUI();
+      updateResourceUI();
   }, 1000);
 }
 
