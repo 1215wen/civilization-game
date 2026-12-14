@@ -147,49 +147,62 @@ let ownedBuildings = {
 };
 
 
+
 export function getBuilding(id) {
-  const data = BUILDING_DATA[id];
+  const data = BUILDING_DATA[id] || BUILDING_CATALOG[id];
 
-  if (!data) return null;
+  if (!data || !ownedBuildings[id]) return null;
 
-  const level = buildingLevels[id];
+  const level = buildingLevels[id] || 1;
 
   return {
     ...data,
     level,
-    production: data.baseProduction * level,
+    production: (data.baseProduction || 0) * level,
     nextCost: getUpgradeCost(id)
   };
 }
+
 
 export function getAllBuildings() {
   return Object.keys(BUILDING_DATA).map(id => getBuilding(id));
 }
 
+
 export function getUpgradeCost(id) {
-  const data = BUILDING_DATA[id];
+  const data = BUILDING_DATA[id] || BUILDING_CATALOG[id];
 
   if (!data) return null;
 
-  const level = buildingLevels[id];
+  const baseCost = data.baseCost || data.buildCost;
+  if (!baseCost) return null;
 
+  const level = buildingLevels[id] || 1;
   const multiplier = Math.pow(level, 1.65);
 
   return {
-    wood: Math.floor(data.baseCost.wood * multiplier),
-    food: Math.floor(data.baseCost.food * multiplier),
-    stone: Math.floor(data.baseCost.stone * multiplier)
+    wood: Math.floor(baseCost.wood * multiplier),
+    food: Math.floor(baseCost.food * multiplier),
+    stone: Math.floor(baseCost.stone * multiplier)
   };
 }
 
+
+
 export function upgradeBuilding(id) {
-  if (!BUILDING_DATA[id]) {
+  const data = BUILDING_DATA[id] || BUILDING_CATALOG[id];
+
+  if (!data) {
     return { success: false, message: "找不到這棟建築" };
+  }
+
+  if (!ownedBuildings[id]) {
+    return { success: false, message: "請先建造這棟建築" };
   }
 
   const cost = getUpgradeCost(id);
 
-  if (!spendResources(cost)) {
+  if (!cost || !spendResources(cost)) {
     return { success: false, message: "資源不足" };
   }
 
@@ -197,10 +210,11 @@ export function upgradeBuilding(id) {
 
   return {
     success: true,
-    message: BUILDING_DATA[id].name + " 升級成功！",
+    message: data.name + " 升級成功！",
     building: getBuilding(id)
   };
 }
+
 
 export function getProduction() {
   const result = {
