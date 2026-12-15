@@ -74,3 +74,46 @@ export function setPopulation(data = {}) {
     capacity: Math.max(total, Math.floor(Number(data.capacity) || 10))
   };
 }
+// 分配工人
+export function setWorkers(amount) {
+  amount = Math.floor(Number(amount));
+
+  if (!Number.isFinite(amount) || amount < 0) {
+    return false;
+  }
+
+  if (amount > population.total - population.soldiers) {
+    return false;
+  }
+
+  population.workers = amount;
+
+  population.idle =
+    population.total -
+    population.workers -
+    population.soldiers;
+
+  return true;
+}
+
+// 分配士兵
+export function setSoldiers(amount) {
+  amount = Math.floor(Number(amount));
+
+  if (!Number.isFinite(amount) || amount < 0) {
+    return false;
+  }
+
+  if (amount > population.total - population.workers) {
+    return false;
+  }
+
+  population.soldiers = amount;
+
+  population.idle =
+    population.total -
+    population.workers -
+    population.soldiers;
+
+  return true;
+}
