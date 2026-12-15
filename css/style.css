@@ -326,3 +326,60 @@ header p {
   background: #a17d49;
   transform: scale(0.96);
 }
+/* ===== 居民系統 ===== */
+
+.population-container {
+  margin-top: 16px;
+  padding: 14px;
+  background: rgba(39, 49, 40, 0.95);
+  border: 1px solid #71865c;
+  border-radius: 12px;
+}
+
+.population-container h2 {
+  margin: 0 0 12px;
+  color: #f1e6c8;
+  font-size: 20px;
+}
+
+.population-total {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-bottom: 14px;
+  color: #d8d8c2;
+}
+
+.population-total strong {
+  color: #e7d69c;
+  font-size: 30px;
+}
+
+.population-total span {
+  color: #aaa;
+  font-size: 16px;
+}
+
+.population-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.population-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 4px;
+  background: #303d32;
+  border: 1px solid #52684f;
+  border-radius: 8px;
+  color: #ddd;
+  font-size: 12px;
+}
+
+.population-item strong {
+  color: #e6d49a;
+  font-size: 18px;
+}
