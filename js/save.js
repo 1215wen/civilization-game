@@ -15,6 +15,10 @@ import {
 
 import { GAME_SETTINGS } from "./gameData.js";
 import {
+  getPopulation,
+  setPopulation
+} from "./population.js";
+import {
   getInventory,
   setInventory
 } from "./inventory.js";
@@ -30,6 +34,7 @@ export function saveGame() {
     version: 4,
     resources,
     inventory: getInventory(),
+    population: getPopulation(),
     wood: resources.wood,
     food: resources.food,
     stone: resources.stone,
@@ -71,6 +76,10 @@ export function loadGame() {
     });
     // 讀取背包物品（舊存檔沒有 inventory 也不會出錯）
     setInventory(data.inventory || {});
+    // 讀取居民資料
+    if (data.population) {
+      setPopulation(data.population);
+    }
 
     // 載入建築等級
     const levels = {
