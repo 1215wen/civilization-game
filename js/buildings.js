@@ -1,5 +1,6 @@
 
 import { spendResources } from "./resources.js";
+import { getPopulation } from "./population.js";
 
 export const BUILDING_DATA = {
   lumber: {
@@ -233,16 +234,48 @@ export function getProduction() {
     stone: 0
   };
 
-  for (const id of Object.keys(BUILDING_DATA)) {
+  const population = getPopulation();
+  const workers = population.workers;
+
+  if (workers <= 0) {
+    return result;
+  }
+
+  // 每棟生產建築至少分配 1 名工人
+  const productionBuildings = Object.keys(BUILDING_DATA)
+    .filter(id => {
+      return ownedBuildings[id] &&
+        BUILDING_DATA[id].resource;
+    });
+
+  if (productionBuildings.length === 0) {
+    return result;
+  }
+
+  // 每棟建築分配 1 名基本工人
+  const basicWorkers = Math.min(
+    workers,
+    productionBuildings.length
+  );
+
+  // 剩餘工人平均增加生產效率
+  const extraWorkers = workers - basicWorkers;
+
+  for (let i = 0; i < productionBuildings.length; i++) {
+    const id = productionBuildings[i];
     const building = BUILDING_DATA[id];
 
-    // 只有已建造的建築才能生產
-    if (!ownedBuildings[id]) continue;
+    const assignedWorkers =
+      (i < basicWorkers ? 1 : 0) +
+      Math.floor(extraWorkers / productionBuildings.length) +
+      (i < extraWorkers % productionBuildings.length ? 1 : 0);
 
-    if (building.resource) {
-      result[building.resource] +=
-        building.baseProduction * buildingLevels[id];
-    }
+    if (assignedWorkers <= 0) continue;
+
+    result[building.resource] +=
+      building.baseProduction *
+      buildingLevels[id] *
+      assignedWorkers;
   }
 
   return result;
