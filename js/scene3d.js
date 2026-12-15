@@ -328,11 +328,18 @@ export function removeResourceModel(object) {
     resourceModels.splice(index, 1);
   }
 
-  // 記錄這個資源自己的重生時間
-  respawningResources.push({
-    object,
-    respawnAt: Date.now() + RESOURCE_RESPAWN_TIME * 1000
-  });
+  // 個別計時，10 秒後重生
+  setTimeout(() => {
+    if (!object.parent) {
+      world.add(object);
+    }
+
+    object.visible = true;
+
+    if (!resourceModels.includes(object)) {
+      resourceModels.push(object);
+    }
+  }, 10000);
 }
 
 // 房屋斜屋頂
@@ -1132,23 +1139,6 @@ function resize() {
 // 動畫
 function animate() {
   animationId = requestAnimationFrame(animate);
-  // 檢查資源是否到達重生時間
-  const now = Date.now();
-
-  for (let i = respawningResources.length - 1; i >= 0; i--) {
-    const item = respawningResources[i];
-
-    if (now >= item.respawnAt) {
-      // 讓資源重新出現
-      item.object.visible = true;
-
-      // 加回可採集清單
-      resourceModels.push(item.object);
-
-      // 移除重生紀錄
-      respawningResources.splice(i, 1);
-    }
-  }
   renderer.render(scene, camera);
 }
 
