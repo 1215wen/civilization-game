@@ -181,3 +181,78 @@ header p {
     font-size: 16px;
   }
 }
+/* ===== 背包系統 ===== */
+
+.inventory-container {
+  margin-top: 16px;
+  padding: 14px;
+  background: rgba(35, 48, 35, 0.92);
+  border: 1px solid #637b52;
+  border-radius: 12px;
+}
+
+.inventory-container h2 {
+  margin: 0 0 14px;
+  color: #f1e6c8;
+  font-size: 20px;
+}
+
+.inventory-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.inventory-tab {
+  padding: 10px 4px;
+  color: #ddd;
+  background: #354536;
+  border: 1px solid #60765a;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.inventory-tab.active {
+  color: #fff;
+  background: #718d4e;
+  border-color: #c3d995;
+}
+
+.inventory-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.inventory-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 5px;
+  background: #29372c;
+  border: 1px solid #52674c;
+  border-radius: 9px;
+  color: #fff;
+}
+
+.inventory-item-icon {
+  font-size: 30px;
+}
+
+.inventory-item-name {
+  font-size: 13px;
+}
+
+.inventory-item strong {
+  color: #e6d49a;
+  font-size: 14px;
+}
+
+.inventory-empty {
+  grid-column: 1 / -1;
+  padding: 20px 0;
+  color: #aaa;
+  text-align: center;
+}
