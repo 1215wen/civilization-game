@@ -8,7 +8,9 @@ import {
   getCraftingRecipes
 } from "./crafting.js";
 import {
-  getPopulation
+  getPopulation,
+  setWorkers,
+  setSoldiers
 } from "./population.js";
 import {
   getResources,
@@ -282,6 +284,8 @@ export function renderPopulation() {
         <div class="population-item">
           <span>👷 工人</span>
           <strong>${population.workers}</strong>
+          <button data-worker="-1">−</button>
+          <button data-worker="1">＋</button>
         </div>
 
         <div class="population-item">
@@ -292,10 +296,30 @@ export function renderPopulation() {
         <div class="population-item">
           <span>⚔️ 士兵</span>
           <strong>${population.soldiers}</strong>
+          <button data-soldier="-1">−</button>
+          <button data-soldier="1">＋</button>
         </div>
       </div>
     </div>
   `;
+
+  panel.querySelectorAll("[data-worker]").forEach(button => {
+    button.addEventListener("click", () => {
+      const amount = Number(button.dataset.worker);
+      setWorkers(population.workers + amount);
+      updateUI();
+      saveGame();
+    });
+  });
+
+  panel.querySelectorAll("[data-soldier]").forEach(button => {
+    button.addEventListener("click", () => {
+      const amount = Number(button.dataset.soldier);
+      setSoldiers(population.soldiers + amount);
+      updateUI();
+      saveGame();
+    });
+  });
 }
 // 顯示所有建築
 export function renderBuildingList() {
