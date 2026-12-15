@@ -1,6 +1,9 @@
 
 import { spendResources } from "./resources.js";
 import { getPopulation } from "./population.js";
+import {
+  getTechnologyBonuses
+} from "./technology.js";
 
 export const BUILDING_DATA = {
   lumber: {
@@ -241,7 +244,8 @@ export function getProduction() {
     return result;
   }
 
-  // 每棟生產建築至少分配 1 名工人
+  const bonuses = getTechnologyBonuses();
+
   const productionBuildings = Object.keys(BUILDING_DATA)
     .filter(id => {
       return ownedBuildings[id] &&
@@ -252,13 +256,11 @@ export function getProduction() {
     return result;
   }
 
-  // 每棟建築分配 1 名基本工人
   const basicWorkers = Math.min(
     workers,
     productionBuildings.length
   );
 
-  // 剩餘工人平均增加生產效率
   const extraWorkers = workers - basicWorkers;
 
   for (let i = 0; i < productionBuildings.length; i++) {
@@ -272,10 +274,13 @@ export function getProduction() {
 
     if (assignedWorkers <= 0) continue;
 
+    const bonus = bonuses[building.resource] || 0;
+
     result[building.resource] +=
       building.baseProduction *
       buildingLevels[id] *
-      assignedWorkers;
+      assignedWorkers *
+      (1 + bonus);
   }
 
   return result;
