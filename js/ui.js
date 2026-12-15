@@ -8,6 +8,9 @@ import {
   getCraftingRecipes
 } from "./crafting.js";
 import {
+  getPopulation
+} from "./population.js";
+import {
   getResources,
   formatResource
 } from "./resources.js";
