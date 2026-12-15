@@ -5,6 +5,9 @@ import {
   getInventory
 } from "./inventory.js";
 import {
+  getCraftingRecipes
+} from "./crafting.js";
+import {
   getResources,
   formatResource
 } from "./resources.js";
