@@ -306,11 +306,13 @@ function createStoneNode(x, z) {
 
 // 建立食物與石頭資源
 function createResourceNodes() {
-  createFoodNode(-9, -2);
-  createFoodNode(9, 5);
+  // 食物
+  createFoodNode(-9, -3);
+  createFoodNode(9, -3);
 
-  createStoneNode(-9, 5);
-  createStoneNode(9, -3);
+  // 石頭
+  createStoneNode(-9, 1);
+  createStoneNode(9, 1);
 }
 // 移除已採集的資源
 export function removeResourceModel(object) {
