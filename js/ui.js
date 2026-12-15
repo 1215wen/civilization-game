@@ -22,6 +22,14 @@ import {
 } from "./buildings.js";
 
 let selectedBuilding = null;
+let selectedInventoryCategory = "material";
+
+const inventoryCategories = {
+  material: "🪵 材料",
+  consumable: "🧪 消耗品",
+  equipment: "🛡️ 裝備",
+  rare: "💎 稀有物品"
+};
 
 let uiActions = {
   onUpgrade: null,
@@ -146,7 +154,62 @@ export function updateCivilizationUI() {
     </div>
   `;
 }
+// 顯示背包
+export function renderInventory() {
+  const panel = document.getElementById("inventoryPanel");
+  if (!panel) return;
 
+  const inventory = getInventory();
+
+  const items = Object.entries(ITEMS)
+    .filter(([id, item]) => {
+      return (
+        item.category === selectedInventoryCategory &&
+        (inventory[id] || 0) > 0
+      );
+    });
+
+  panel.innerHTML = `
+    <div class="inventory-container">
+      <h2>🎒 我的背包</h2>
+
+      <div class="inventory-tabs">
+        ${Object.entries(inventoryCategories)
+          .map(([id, name]) => `
+            <button
+              class="inventory-tab ${
+                selectedInventoryCategory === id ? "active" : ""
+              }"
+              data-category="${id}"
+            >
+              ${name}
+            </button>
+          `).join("")}
+      </div>
+
+      <div class="inventory-list">
+        ${
+          items.length > 0
+            ? items.map(([id, item]) => `
+                <div class="inventory-item">
+                  <span class="inventory-item-icon">${item.icon}</span>
+                  <span class="inventory-item-name">${item.name}</span>
+                  <strong>×${formatNumber(inventory[id])}</strong>
+                </div>
+              `).join("")
+            : "<p class='inventory-empty'>目前沒有物品</p>"
+        }
+      </div>
+    </div>
+  `;
+
+  panel.querySelectorAll("[data-category]").forEach(button => {
+    button.addEventListener("click", () => {
+      selectedInventoryCategory = button.dataset.category;
+      renderInventory();
+    });
+  });
+}
 // 顯示所有建築
 export function renderBuildingList() {
   const panel = document.getElementById("buildingPanel");
@@ -314,6 +377,7 @@ export function updateUI() {
   updateCivilizationUI();
   renderBuildingList();
   renderBuildList();
+  renderInventory();
 
   if (selectedBuilding) {
     showBuildingDetails(selectedBuilding);
