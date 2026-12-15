@@ -6,6 +6,10 @@ import {
 } from "./crafting.js";
 
 import {
+  initTechnologyUI
+} from "./technologyUI.js";
+
+import {
   getProduction,
   getBuildingLevels,
   getOwnedBuildings,
@@ -210,6 +214,16 @@ async function startGame() {
 
     // 更新遊戲介面
     updateUI();
+    // 初始化科技研究介面
+    initTechnologyUI({
+      onRefresh: () => {
+        updateUI();
+        refreshScene();
+      },
+      onSave: () => {
+        saveGame();
+      }
+    });
     // 初始化開發者控制台
     initDevTools({
       onRefresh: () => {
