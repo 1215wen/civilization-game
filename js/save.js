@@ -6,6 +6,11 @@ import {
 } from "./resources.js";
 
 import {
+  getTechnologyData,
+  setTechnologyData
+} from "./technology.js";
+
+import {
   getBuildingLevels,
   setBuildingLevels,
   getProduction,
@@ -35,6 +40,7 @@ export function saveGame() {
     resources,
     inventory: getInventory(),
     population: getPopulation(),
+    technologies: getTechnologyData(),
     wood: resources.wood,
     food: resources.food,
     stone: resources.stone,
@@ -79,6 +85,10 @@ export function loadGame() {
     // 讀取居民資料
     if (data.population) {
       setPopulation(data.population);
+    }
+    // 讀取科技資料
+    if (data.technologies) {
+      setTechnologyData(data.technologies);
     }
 
     // 載入建築等級
