@@ -2,6 +2,9 @@
 import { GAME_INFO, GAME_SETTINGS } from "./gameData.js";
 
 import {
+  craftItem
+} from "./crafting.js";
+import {
   getProduction,
   getBuildingLevels,
   getOwnedBuildings,
@@ -88,6 +91,20 @@ function handleUpgrade(buildingId) {
   showBuildingDetails(buildingId);
 
   showMessage(result.message || "建築升級成功！");
+}
+// 製作道具
+function handleCraft(recipeId) {
+  const result = craftItem(recipeId);
+
+  if (!result || !result.success) {
+    showMessage(result?.message || "製作失敗。");
+    return;
+  }
+
+  updateUI();
+  saveGame();
+
+  showMessage(result.message);
 }
 // 建造新建築
 function handleBuild(buildingId) {
@@ -182,7 +199,8 @@ async function startGame() {
     // 設定介面升級按鈕
     setUIActions({
       onUpgrade: handleUpgrade,
-      onBuild: handleBuild
+      onBuild: handleBuild,
+      onCraft: handleCraft
     });
 
     // 更新遊戲介面
