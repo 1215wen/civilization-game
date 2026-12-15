@@ -146,3 +146,42 @@ export const GAME_SETTINGS = {
     stone: 100
   }
 };
+// ===== 道具製作配方 =====
+export const CRAFTING_RECIPES = {
+  health_potion: {
+    name: "生命藥水",
+    icon: "🧪",
+    result: "health_potion",
+    amount: 1,
+    cost: {
+      food: 10
+    },
+    building: "blacksmith",
+    description: "製作一瓶生命藥水"
+  },
+
+  stamina_potion: {
+    name: "體力藥水",
+    icon: "⚗️",
+    result: "stamina_potion",
+    amount: 1,
+    cost: {
+      food: 15,
+      wood: 5
+    },
+    building: "blacksmith",
+    description: "製作一瓶體力藥水"
+  },
+
+  wooden_sword: {
+    name: "木劍",
+    icon: "🗡️",
+    result: "wooden_sword",
+    amount: 1,
+    cost: {
+      wood: 30
+    },
+    building: "blacksmith",
+    description: "製作一把木劍"
+  }
+};
