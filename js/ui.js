@@ -36,7 +36,8 @@ const inventoryCategories = {
 
 let uiActions = {
   onUpgrade: null,
-  onBuild: null
+  onBuild: null,
+  onCraft: null
 };
 
 const resourceNames = {
@@ -213,6 +214,51 @@ export function renderInventory() {
     });
   });
 }
+// 顯示道具製作清單
+export function renderCrafting() {
+  const panel = document.getElementById("craftingPanel");
+  if (!panel) return;
+
+  const recipes = getCraftingRecipes();
+
+  panel.innerHTML = `
+    <div class="crafting-container">
+      <h2>⚒️ 道具製作</h2>
+
+      <div class="crafting-list">
+        ${Object.entries(recipes).map(([id, recipe]) => `
+          <div class="crafting-item">
+            <div class="crafting-item-info">
+              <span class="crafting-icon">${recipe.icon}</span>
+              <div>
+                <strong>${recipe.name}</strong>
+                <p>${recipe.description}</p>
+                <small>材料：${formatCost(recipe.cost)}</small>
+              </div>
+            </div>
+
+            <button
+              class="craft-button"
+              data-craft="${id}"
+            >
+              製作
+            </button>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+
+  panel.querySelectorAll("[data-craft]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.craft;
+
+      if (typeof uiActions.onCraft === "function") {
+        uiActions.onCraft(id);
+      }
+    });
+  });
+}
 // 顯示所有建築
 export function renderBuildingList() {
   const panel = document.getElementById("buildingPanel");
@@ -381,6 +427,7 @@ export function updateUI() {
   renderBuildingList();
   renderBuildList();
   renderInventory();
+  renderCrafting();
 
   if (selectedBuilding) {
     showBuildingDetails(selectedBuilding);
