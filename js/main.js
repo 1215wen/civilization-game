@@ -4,6 +4,7 @@ import { GAME_INFO, GAME_SETTINGS } from "./gameData.js";
 import {
   craftItem
 } from "./crafting.js";
+
 import {
   getProduction,
   getBuildingLevels,
@@ -36,6 +37,10 @@ import {
   showMessage,
   setUIActions
 } from "./ui.js";
+
+import {
+  initDevTools
+} from "./devTools.js";
 
 let productionTimer = null;
 let saveTimer = null;
@@ -205,6 +210,16 @@ async function startGame() {
 
     // 更新遊戲介面
     updateUI();
+    // 初始化開發者控制台
+    initDevTools({
+      onRefresh: () => {
+        updateUI();
+        refreshScene();
+      },
+      onSave: () => {
+        saveGame();
+      }
+    });
 
     // 初始化 3D 場景
     await initScene3D(
