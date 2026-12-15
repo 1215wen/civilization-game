@@ -14,6 +14,10 @@ import {
 } from "./buildings.js";
 
 import { GAME_SETTINGS } from "./gameData.js";
+import {
+  getInventory,
+  setInventory
+} from "./inventory.js";
 
 const SAVE_KEY = "civilizationSave";
 
@@ -23,8 +27,9 @@ export function saveGame() {
   const ownedBuildings = getOwnedBuildings();
 
   const data = {
-    version: 3,
+    version: 4,
     resources,
+    inventory: getInventory(),
     wood: resources.wood,
     food: resources.food,
     stone: resources.stone,
@@ -64,6 +69,8 @@ export function loadGame() {
       food: savedResources.food ?? 0,
       stone: savedResources.stone ?? 0
     });
+    // 讀取背包物品（舊存檔沒有 inventory 也不會出錯）
+    setInventory(data.inventory || {});
 
     // 載入建築等級
     const levels = {
