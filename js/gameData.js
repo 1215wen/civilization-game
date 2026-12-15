@@ -65,23 +65,77 @@ export const RESOURCES = {
   }
 };
 
+
 export const ITEMS = {
+  // ===== 材料 =====
   wood: {
     name: "原木",
     icon: "🪵",
-    type: "resource"
+    type: "resource",
+    category: "material"
   },
   food: {
     name: "肉類",
     icon: "🍖",
-    type: "resource"
+    type: "resource",
+    category: "material"
   },
   stone: {
     name: "石材",
     icon: "🪨",
-    type: "resource"
+    type: "resource",
+    category: "material"
+  },
+  iron: {
+    name: "鐵礦",
+    icon: "⛏️",
+    type: "resource",
+    category: "material"
+  },
+
+  // ===== 消耗品 =====
+  health_potion: {
+    name: "生命藥水",
+    icon: "🧪",
+    type: "consumable",
+    category: "consumable"
+  },
+  stamina_potion: {
+    name: "體力藥水",
+    icon: "⚗️",
+    type: "consumable",
+    category: "consumable"
+  },
+
+  // ===== 裝備 =====
+  wooden_sword: {
+    name: "木劍",
+    icon: "🗡️",
+    type: "equipment",
+    category: "equipment"
+  },
+  leather_armor: {
+    name: "皮革護甲",
+    icon: "🛡️",
+    type: "equipment",
+    category: "equipment"
+  },
+
+  // ===== 稀有物品 =====
+  ancient_relic: {
+    name: "遠古遺物",
+    icon: "🏺",
+    type: "rare",
+    category: "rare"
+  },
+  gemstone: {
+    name: "稀有寶石",
+    icon: "💎",
+    type: "rare",
+    category: "rare"
   }
 };
+
 
 export const GAME_SETTINGS = {
   offlineLimitHours: 8,
