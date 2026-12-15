@@ -262,6 +262,41 @@ export function renderCrafting() {
     });
   });
 }
+// ===== 顯示居民資訊 =====
+export function renderPopulation() {
+  const panel = document.getElementById("populationPanel");
+  if (!panel) return;
+
+  const population = getPopulation();
+
+  panel.innerHTML = `
+    <div class="population-container">
+      <h2>👥 部落人口</h2>
+
+      <div class="population-total">
+        <strong>${population.total}</strong>
+        <span> / ${population.capacity}</span>
+      </div>
+
+      <div class="population-list">
+        <div class="population-item">
+          <span>👷 工人</span>
+          <strong>${population.workers}</strong>
+        </div>
+
+        <div class="population-item">
+          <span>🧑 閒置居民</span>
+          <strong>${population.idle}</strong>
+        </div>
+
+        <div class="population-item">
+          <span>⚔️ 士兵</span>
+          <strong>${population.soldiers}</strong>
+        </div>
+      </div>
+    </div>
+  `;
+}
 // 顯示所有建築
 export function renderBuildingList() {
   const panel = document.getElementById("buildingPanel");
@@ -431,6 +466,7 @@ export function updateUI() {
   renderBuildList();
   renderInventory();
   renderCrafting();
+  renderPopulation();
 
   if (selectedBuilding) {
     showBuildingDetails(selectedBuilding);
