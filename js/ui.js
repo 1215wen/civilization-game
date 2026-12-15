@@ -1,5 +1,9 @@
 
-import { ERAS } from "./gameData.js";
+import { ERAS, ITEMS } from "./gameData.js";
+
+import {
+  getInventory
+} from "./inventory.js";
 import {
   getResources,
   formatResource
